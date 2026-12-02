@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <g fill="none" stroke="#c9bfb0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+    <!-- Scales of justice -->
+    <g transform="translate(22 22) scale(1.5)">
+      <path d="M12 3v18M7 21h10M4 7h16"/>
+      <circle cx="12" cy="4" r="1"/>
+      <path d="M4 7l-3 7M4 7l3 7M1 14a3 3 0 0 0 6 0M20 7l-3 7M20 7l3 7M17 14a3 3 0 0 0 6 0"/>
+    </g>
+    <!-- Courthouse -->
+    <g transform="translate(112 108) scale(1.5)">
+      <path d="M12 2l8 5H4z"/>
+      <path d="M3 22h18M2 18h20M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/>
+    </g>
+    <!-- Gavel -->
+    <g transform="translate(118 24) scale(1.3)">
+      <path d="M14.5 12.5l-8 8a2.12 2.12 0 1 1-3-3l8-8M16 16l6-6M8 8l6-6M9 7l8 8M21 11l-8-8"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" stroke="#e9e2d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Pediment (triangular roof) -->
+  <path d="M40 100 L200 28 L360 100 Z"/>
+  <path d="M78 92 L200 40 L322 92 Z" opacity="0.6"/>
+  <!-- Scales of justice emblem in the pediment -->
+  <g transform="translate(186 50) scale(1.15)" stroke-width="1.6">
+    <path d="M12 3v18M7 21h10M4 7h16"/>
+    <circle cx="12" cy="4" r="1"/>
+    <path d="M4 7l-3 7M4 7l3 7M1 14a3 3 0 0 0 6 0M20 7l-3 7M20 7l3 7M17 14a3 3 0 0 0 6 0"/>
+  </g>
+  <!-- Entablature -->
+  <rect x="40" y="100" width="320" height="18"/>
+  <line x1="40" y1="109" x2="360" y2="109" opacity="0.5"/>
+  <!-- Six columns -->
+  <g>
+    <rect x="56" y="118" width="28" height="8"/><rect x="60" y="126" width="20" height="104"/><path d="M67 130v96M73 130v96" opacity="0.45"/><rect x="56" y="230" width="28" height="8"/>
+    <rect x="108" y="118" width="28" height="8"/><rect x="112" y="126" width="20" height="104"/><path d="M119 130v96M125 130v96" opacity="0.45"/><rect x="108" y="230" width="28" height="8"/>
+    <rect x="160" y="118" width="28" height="8"/><rect x="164" y="126" width="20" height="104"/><path d="M171 130v96M177 130v96" opacity="0.45"/><rect x="160" y="230" width="28" height="8"/>
+    <rect x="212" y="118" width="28" height="8"/><rect x="216" y="126" width="20" height="104"/><path d="M223 130v96M229 130v96" opacity="0.45"/><rect x="212" y="230" width="28" height="8"/>
+    <rect x="264" y="118" width="28" height="8"/><rect x="268" y="126" width="20" height="104"/><path d="M275 130v96M281 130v96" opacity="0.45"/><rect x="264" y="230" width="28" height="8"/>
+    <rect x="316" y="118" width="28" height="8"/><rect x="320" y="126" width="20" height="104"/><path d="M327 130v96M333 130v96" opacity="0.45"/><rect x="316" y="230" width="28" height="8"/>
+  </g>
+  <!-- Steps -->
+  <rect x="30" y="238" width="340" height="10"/>
+  <rect x="20" y="248" width="360" height="10"/>
+  <rect x="10" y="258" width="380" height="10"/>
+</svg>

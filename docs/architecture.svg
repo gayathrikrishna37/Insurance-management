@@ -1,0 +1,426 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2150" viewBox="0 0 1600 2150" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5c544c"/>
+    </marker>
+    <marker id="arrowBrass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a8895a"/>
+    </marker>
+    <style>
+      .title { font-family: Georgia, serif; font-size: 38px; font-weight: 700; fill: #ffffff; }
+      .subtitle { font-size: 17px; fill: #d6cdbf; }
+      .h2 { font-family: Georgia, serif; font-size: 22px; font-weight: 700; fill: #26221f; }
+      .h2w { font-family: Georgia, serif; font-size: 22px; font-weight: 700; fill: #ffffff; }
+      .h3 { font-size: 17px; font-weight: 700; fill: #26221f; }
+      .h3w { font-size: 17px; font-weight: 700; fill: #ffffff; }
+      .tag { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; fill: #7d643c; }
+      .tagw { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; fill: #d9c29a; }
+      .txt { font-size: 14px; fill: #3d3833; }
+      .txt2 { font-size: 13.5px; fill: #3d3833; }
+      .txtw { font-size: 14px; fill: #e6ddcf; }
+      .small { font-size: 12.5px; fill: #6b645c; }
+      .smallw { font-size: 12.5px; fill: #b9ab95; }
+      .mono { font-family: Consolas, monospace; font-size: 13px; fill: #7d643c; }
+      .monow { font-family: Consolas, monospace; font-size: 13px; fill: #d9c29a; }
+      .label { font-size: 14px; font-weight: 600; fill: #3d3833; }
+      .num { font-size: 15px; font-weight: 700; fill: #ffffff; }
+      .chipT { font-size: 13px; font-weight: 700; fill: #26221f; }
+      .chipS { font-size: 11.5px; fill: #5c544c; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="2150" fill="#f4f1ec"/>
+
+  <!-- ============ TITLE BAND ============ -->
+  <rect width="1600" height="112" fill="#26221f"/>
+  <rect y="109" width="1600" height="3" fill="#a8895a"/>
+  <g transform="translate(40 30) scale(2.1)" fill="none" stroke="#d9c29a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v18M7 21h10M4 7h16"/><circle cx="12" cy="4" r="1"/>
+    <path d="M4 7l-3 7M4 7l3 7M1 14a3 3 0 0 0 6 0M20 7l-3 7M20 7l3 7M17 14a3 3 0 0 0 6 0"/>
+  </g>
+  <text x="105" y="62" class="title">SecureLife Insurance Management System</text>
+  <text x="107" y="92" class="subtitle">System architecture — website, server, AI assistant and database (local MVP)</text>
+
+  <!-- ============ USERS ============ -->
+  <text x="40" y="150" class="tag">WHO USES IT</text>
+  <g>
+    <rect x="64" y="165" width="300" height="70" rx="35" fill="#ffffff" stroke="#e6e0d6"/>
+    <circle cx="104" cy="200" r="22" fill="#f1e9db"/>
+    <g transform="translate(92 188)" fill="none" stroke="#7d643c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></g>
+    <text x="139" y="196" class="h3">Visitor (no login)</text>
+    <text x="139" y="216" class="small">Browses plans, compares, gets a quote</text>
+
+    <rect x="400" y="165" width="300" height="70" rx="35" fill="#ffffff" stroke="#e6e0d6"/>
+    <circle cx="440" cy="200" r="22" fill="#f1e9db"/>
+    <g transform="translate(428 188)" fill="none" stroke="#7d643c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M20 22a8 8 0 0 0-16 0"/></g>
+    <text x="475" y="196" class="h3">Client (customer)</text>
+    <text x="475" y="216" class="small">Buys, pays, claims, asks Policy Help</text>
+
+    <rect x="736" y="165" width="320" height="70" rx="35" fill="#ffffff" stroke="#e6e0d6"/>
+    <circle cx="776" cy="200" r="22" fill="#26221f"/>
+    <g transform="translate(764 188)" fill="none" stroke="#d9c29a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 12.5l-8 8a2.12 2.12 0 1 1-3-3l8-8M16 16l6-6M8 8l6-6M9 7l8 8M21 11l-8-8"/></g>
+    <text x="811" y="196" class="h3">Admin (insurer staff)</text>
+    <text x="811" y="216" class="small">Plans, claims desk, reports, knowledge</text>
+  </g>
+  <line x1="214" y1="237" x2="214" y2="272" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="550" y1="237" x2="550" y2="272" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="896" y1="237" x2="896" y2="272" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="565" y="260" class="small">everyone opens the same website in a browser</text>
+
+  <!-- ============ FRONTEND ============ -->
+  <rect x="40" y="278" width="1040" height="340" rx="16" fill="#ffffff" stroke="#d8d0c3" stroke-width="1.5"/>
+  <rect x="40" y="278" width="1040" height="52" rx="16" fill="#3d3833"/>
+  <rect x="40" y="310" width="1040" height="20" fill="#3d3833"/>
+  <text x="64" y="311" class="tagw">1 · FRONTEND</text>
+  <text x="190" y="312" class="h2w">One React website (Vite)</text>
+  <text x="830" y="311" class="monow">http://localhost:5173</text>
+
+  <!-- Public -->
+  <rect x="64" y="348" width="236" height="250" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+  <text x="82" y="376" class="h3">Public website</text>
+  <text x="82" y="394" class="mono">src/public/ src/plans/</text>
+  <text x="82" y="422" class="txt2">• Home page &amp; plan finder</text>
+  <text x="82" y="446" class="txt2">• Plan catalogue · filters</text>
+  <text x="82" y="470" class="txt2">• Plan details · live quote</text>
+  <text x="82" y="494" class="txt2">• Compare up to 3 plans</text>
+  <text x="82" y="580" class="small">No login needed</text>
+
+  <!-- Client -->
+  <rect x="316" y="348" width="236" height="250" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+  <text x="334" y="376" class="h3">Client module</text>
+  <text x="334" y="394" class="mono">src/client/</text>
+  <text x="334" y="422" class="txt2">• Dashboard &amp; alerts</text>
+  <text x="334" y="446" class="txt2">• 5-step buy wizard</text>
+  <text x="334" y="470" class="txt2">• My policies · renew · PDF</text>
+  <text x="334" y="494" class="txt2">• Payments &amp; receipts</text>
+  <text x="334" y="518" class="txt2">• Claims + documents</text>
+  <text x="334" y="542" class="txt2" font-weight="700">• Policy Help (AI chat)</text>
+  <text x="334" y="566" class="txt2">• Support · Profile</text>
+  <text x="334" y="588" class="small">Only role = client</text>
+
+  <!-- Shared -->
+  <rect x="568" y="348" width="236" height="250" rx="12" fill="#f1e9db" stroke="#e0d2b8"/>
+  <text x="586" y="376" class="h3">Shared</text>
+  <text x="586" y="394" class="mono">auth/ routes/ components/</text>
+  <text x="586" y="422" class="txt2">• Login &amp; Register</text>
+  <text x="586" y="446" class="txt2">• ProtectedRoute (role)</text>
+  <text x="586" y="470" class="txt2">• Auth / Theme / Toast</text>
+  <text x="586" y="494" class="txt2">• Tables, cards, charts</text>
+  <text x="586" y="518" class="txt2">• api.js adds the JWT</text>
+  <text x="586" y="580" class="small">Role picks the module</text>
+
+  <!-- Admin -->
+  <rect x="820" y="348" width="236" height="250" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+  <text x="838" y="376" class="h3">Admin module</text>
+  <text x="838" y="394" class="mono">src/admin/</text>
+  <text x="838" y="422" class="txt2">• Dashboard &amp; reports</text>
+  <text x="838" y="446" class="txt2">• Clients · Plans</text>
+  <text x="838" y="470" class="txt2">• Purchases · Refunds</text>
+  <text x="838" y="494" class="txt2">• Claims desk</text>
+  <text x="838" y="518" class="txt2">• Support · Activity log</text>
+  <text x="838" y="542" class="txt2" font-weight="700">• Knowledge Base (AI docs)</text>
+  <text x="838" y="588" class="small">Only role = admin</text>
+
+  <!-- ============ API ARROW ============ -->
+  <line x1="470" y1="622" x2="470" y2="700" stroke="#a8895a" stroke-width="3" marker-start="url(#arrowBrass)" marker-end="url(#arrowBrass)"/>
+  <line x1="650" y1="622" x2="650" y2="700" stroke="#a8895a" stroke-width="3" marker-start="url(#arrowBrass)" marker-end="url(#arrowBrass)"/>
+  <rect x="490" y="639" width="140" height="44" rx="8" fill="#26221f"/>
+  <text x="560" y="658" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">REST API</text>
+  <text x="560" y="675" text-anchor="middle" font-size="11.5" fill="#d9c29a">JSON over HTTP</text>
+  <text x="675" y="651" class="label">Every request carries a JWT:</text>
+  <text x="675" y="671" class="mono">Authorization: Bearer &lt;token&gt;</text>
+  <text x="70" y="651" class="label">Example request:</text>
+  <text x="70" y="671" class="mono">POST /api/assistant/coverage-check</text>
+
+  <!-- ============ BACKEND ============ -->
+  <rect x="40" y="704" width="1040" height="762" rx="16" fill="#ffffff" stroke="#d8d0c3" stroke-width="1.5"/>
+  <rect x="40" y="704" width="1040" height="52" rx="16" fill="#3d3833"/>
+  <rect x="40" y="736" width="1040" height="20" fill="#3d3833"/>
+  <text x="64" y="737" class="tagw">2 · BACKEND</text>
+  <text x="180" y="738" class="h2w">One FastAPI server with seven services</text>
+  <text x="830" y="737" class="monow">http://localhost:8000</text>
+
+  <!-- core strip -->
+  <rect x="64" y="772" width="992" height="56" rx="10" fill="#f1e9db" stroke="#e0d2b8"/>
+  <text x="84" y="796" class="h3">core/ — shared foundation</text>
+  <text x="84" y="816" class="txt">config.py (settings from .env) · database.py · security.py (bcrypt, JWT, require_client / require_admin) · dates.py</text>
+
+  <!-- Service cards: row 1 -->
+  <g>
+    <rect x="64" y="844" width="320" height="170" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+    <rect x="64" y="844" width="6" height="170" rx="3" fill="#a8895a"/>
+    <text x="86" y="872" class="h3">① User Service</text>
+    <text x="86" y="891" class="mono">/api/users</text>
+    <text x="86" y="917" class="txt">• Register &amp; login</text>
+    <text x="86" y="939" class="txt">• Issues the JWT (id + role)</text>
+    <text x="86" y="961" class="txt">• Profile · password · clients</text>
+    <text x="86" y="998" class="small">Table: users</text>
+
+    <rect x="400" y="844" width="320" height="170" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+    <rect x="400" y="844" width="6" height="170" rx="3" fill="#a8895a"/>
+    <text x="422" y="872" class="h3">② Policy Service</text>
+    <text x="422" y="891" class="mono">/api/policies</text>
+    <text x="422" y="917" class="txt">• Plan catalogue (public pages)</text>
+    <text x="422" y="939" class="txt">• Premium quote (on the server)</text>
+    <text x="422" y="961" class="txt">• Admin: create, edit, hide</text>
+    <text x="422" y="998" class="small">Table: policies</text>
+
+    <rect x="736" y="844" width="320" height="170" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+    <rect x="736" y="844" width="6" height="170" rx="3" fill="#a8895a"/>
+    <text x="758" y="872" class="h3">③ Purchase Service</text>
+    <text x="758" y="891" class="mono">/api/purchases</text>
+    <text x="758" y="917" class="txt">• Buy with nominee · policy no.</text>
+    <text x="758" y="939" class="txt">• Expiry · 30-day renewal window</text>
+    <text x="758" y="961" class="txt">• PENDING_PAYMENT → ACTIVE</text>
+    <text x="758" y="980" class="small">Uses: Policy (price), User, Notification</text>
+    <text x="758" y="998" class="small">Table: purchases</text>
+  </g>
+
+  <!-- Service cards: row 2 -->
+  <g>
+    <rect x="64" y="1028" width="320" height="170" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+    <rect x="64" y="1028" width="6" height="170" rx="3" fill="#a8895a"/>
+    <text x="86" y="1056" class="h3">④ Payment Service</text>
+    <text x="86" y="1075" class="mono">/api/payments</text>
+    <text x="86" y="1101" class="txt">• Card / UPI / net banking (demo)</text>
+    <text x="86" y="1123" class="txt">• Card 0002 declined · refunds</text>
+    <text x="86" y="1145" class="txt">• Monthly revenue summary</text>
+    <text x="86" y="1164" class="small">Uses: Purchase (activate / cancel)</text>
+    <text x="86" y="1182" class="small">Table: payments</text>
+
+    <rect x="400" y="1028" width="320" height="170" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+    <rect x="400" y="1028" width="6" height="170" rx="3" fill="#a8895a"/>
+    <text x="422" y="1056" class="h3">⑤ Claim Service</text>
+    <text x="422" y="1075" class="mono">/api/claims</text>
+    <text x="422" y="1101" class="txt">• Submit + upload documents</text>
+    <text x="422" y="1123" class="txt">• Review → approve / reject → settle</text>
+    <text x="422" y="1145" class="txt">• Partial approval · statistics</text>
+    <text x="422" y="1164" class="small">Uses: Purchase, User, Notification</text>
+    <text x="422" y="1182" class="small">Tables: claims, claim_documents</text>
+
+    <rect x="736" y="1028" width="320" height="170" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
+    <rect x="736" y="1028" width="6" height="170" rx="3" fill="#a8895a"/>
+    <text x="758" y="1056" class="h3">⑥ Notification Service</text>
+    <text x="758" y="1075" class="mono">/api/notifications</text>
+    <text x="758" y="1101" class="txt">• Bell notifications</text>
+    <text x="758" y="1123" class="txt">• Support tickets</text>
+    <text x="758" y="1145" class="txt">• Activity (audit) log</text>
+    <text x="758" y="1164" class="small">Called by the other services</text>
+    <text x="758" y="1182" class="small">Tables: notifications, support_tickets, activity_logs</text>
+  </g>
+
+  <!-- Service card: row 3 - Assistant -->
+  <g>
+    <rect x="64" y="1212" width="992" height="206" rx="12" fill="#faf8f4" stroke="#c9ae80" stroke-width="1.5"/>
+    <rect x="64" y="1212" width="6" height="206" rx="3" fill="#26221f"/>
+    <text x="86" y="1240" class="h3">⑦ Assistant Service — "Policy Help" (RAG chatbot)</text>
+    <text x="520" y="1240" class="mono">/api/assistant</text>
+    <text x="660" y="1240" class="small">llm.py = the only file that calls AI · ingestion.py = read + chunk</text>
+
+    <!-- pipeline chips -->
+    <g>
+      <rect x="86" y="1256" width="142" height="52" rx="8" fill="#ffffff" stroke="#e0d2b8"/>
+      <text x="157" y="1277" text-anchor="middle" class="chipT">0 · Rewrite</text>
+      <text x="157" y="1295" text-anchor="middle" class="chipS">follow-up → full question</text>
+      <line x1="230" y1="1282" x2="246" y2="1282" stroke="#a8895a" stroke-width="2" marker-end="url(#arrowBrass)"/>
+
+      <rect x="248" y="1256" width="142" height="52" rx="8" fill="#ffffff" stroke="#e0d2b8"/>
+      <text x="319" y="1277" text-anchor="middle" class="chipT">1 · Search</text>
+      <text x="319" y="1295" text-anchor="middle" class="chipS">meaning + keywords (RRF)</text>
+      <line x1="392" y1="1282" x2="408" y2="1282" stroke="#a8895a" stroke-width="2" marker-end="url(#arrowBrass)"/>
+
+      <rect x="410" y="1256" width="142" height="52" rx="8" fill="#ffffff" stroke="#e0d2b8"/>
+      <text x="481" y="1277" text-anchor="middle" class="chipT">2 · Decide (AI)</text>
+      <text x="481" y="1295" text-anchor="middle" class="chipS">verdict per policy</text>
+      <line x1="554" y1="1282" x2="570" y2="1282" stroke="#a8895a" stroke-width="2" marker-end="url(#arrowBrass)"/>
+
+      <rect x="572" y="1256" width="142" height="52" rx="8" fill="#26221f"/>
+      <text x="643" y="1277" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3 · Hard rules</text>
+      <text x="643" y="1295" text-anchor="middle" font-size="11.5" fill="#d9c29a">Python: dates, waiting</text>
+      <line x1="716" y1="1282" x2="732" y2="1282" stroke="#a8895a" stroke-width="2" marker-end="url(#arrowBrass)"/>
+
+      <rect x="734" y="1256" width="142" height="52" rx="8" fill="#ffffff" stroke="#e0d2b8"/>
+      <text x="805" y="1277" text-anchor="middle" class="chipT">4 · Explain (AI)</text>
+      <text x="805" y="1295" text-anchor="middle" class="chipS">friendly chat answer</text>
+      <line x1="878" y1="1282" x2="894" y2="1282" stroke="#a8895a" stroke-width="2" marker-end="url(#arrowBrass)"/>
+
+      <rect x="896" y="1256" width="142" height="52" rx="8" fill="#26221f"/>
+      <text x="967" y="1277" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">5 · Guard</text>
+      <text x="967" y="1295" text-anchor="middle" font-size="11.5" fill="#d9c29a">answer = verdicts</text>
+    </g>
+    <text x="86" y="1334" class="txt">• Searches only the client's own ACTIVE plans + general guides; citations are mapped by Python (cannot be invented).</text>
+    <text x="86" y="1356" class="txt">• Knowledge: admin uploads PDF/DOCX → extract → chunk (~2000 chars) → embed (768 numbers) → pgvector.</text>
+    <text x="86" y="1378" class="txt">• Never states prices or promises approval · if AI or pgvector is offline → HTTP 503, the rest of the app keeps working.</text>
+    <text x="86" y="1402" class="small">Uses: Purchase (active policies), Policy (plan names), Notification (activity log) · Tables: knowledge_documents, knowledge_chunks, waiting_rules</text>
+  </g>
+
+  <!-- layers legend -->
+  <rect x="64" y="1428" width="992" height="26" rx="6" fill="#26221f"/>
+  <text x="560" y="1446" text-anchor="middle" font-size="13" fill="#e6ddcf">Inside every service:  <tspan fill="#d9c29a" font-weight="700">router.py</tspan> (URLs) → <tspan fill="#d9c29a" font-weight="700">schemas.py</tspan> (check data) → <tspan fill="#d9c29a" font-weight="700">service.py</tspan> (business rules) → <tspan fill="#d9c29a" font-weight="700">models.py</tspan> (database tables)</text>
+
+  <!-- arrow to the AI box -->
+  <line x1="1058" y1="1300" x2="1106" y2="1300" stroke="#a8895a" stroke-width="3" marker-end="url(#arrowBrass)"/>
+
+  <!-- ============ DB ARROW ============ -->
+  <line x1="560" y1="1470" x2="560" y2="1516" stroke="#5c544c" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="580" y="1498" class="label">SQLAlchemy reads &amp; writes data</text>
+
+  <!-- ============ DATABASE ============ -->
+  <g>
+    <path d="M40 1546 a520 26 0 0 1 1040 0 v200 a520 26 0 0 1 -1040 0 z" fill="#3d3833"/>
+    <ellipse cx="560" cy="1546" rx="520" ry="26" fill="#5c544c"/>
+    <text x="64" y="1597" class="tagw">3 · DATABASE</text>
+    <text x="190" y="1598" class="h2w">PostgreSQL 16 + pgvector — insurance_db</text>
+    <text x="830" y="1597" class="monow">localhost:5433</text>
+    <g font-size="13" font-weight="600" fill="#26221f">
+      <rect x="64" y="1616" width="156" height="32" rx="16" fill="#f1e9db"/><text x="142" y="1637" text-anchor="middle">users</text>
+      <rect x="230" y="1616" width="156" height="32" rx="16" fill="#f1e9db"/><text x="308" y="1637" text-anchor="middle">policies</text>
+      <rect x="396" y="1616" width="156" height="32" rx="16" fill="#f1e9db"/><text x="474" y="1637" text-anchor="middle">purchases</text>
+      <rect x="562" y="1616" width="156" height="32" rx="16" fill="#f1e9db"/><text x="640" y="1637" text-anchor="middle">payments</text>
+      <rect x="728" y="1616" width="156" height="32" rx="16" fill="#f1e9db"/><text x="806" y="1637" text-anchor="middle">claims</text>
+      <rect x="894" y="1616" width="162" height="32" rx="16" fill="#f1e9db"/><text x="975" y="1637" text-anchor="middle">claim_documents</text>
+      <rect x="64" y="1658" width="156" height="32" rx="16" fill="#f1e9db"/><text x="142" y="1679" text-anchor="middle">notifications</text>
+      <rect x="230" y="1658" width="156" height="32" rx="16" fill="#f1e9db"/><text x="308" y="1679" text-anchor="middle">support_tickets</text>
+      <rect x="396" y="1658" width="156" height="32" rx="16" fill="#f1e9db"/><text x="474" y="1679" text-anchor="middle">activity_logs</text>
+      <rect x="562" y="1658" width="156" height="32" rx="16" fill="#d9c29a"/><text x="640" y="1679" text-anchor="middle">knowledge_documents</text>
+      <rect x="728" y="1658" width="156" height="32" rx="16" fill="#d9c29a"/><text x="806" y="1679" text-anchor="middle">knowledge_chunks</text>
+      <rect x="894" y="1658" width="162" height="32" rx="16" fill="#d9c29a"/><text x="975" y="1679" text-anchor="middle">waiting_rules</text>
+    </g>
+    <text x="64" y="1722" class="txtw">Each service owns its tables and links to others only by ID. Gold = assistant tables (vector + keyword indexes).</text>
+  </g>
+
+  <!-- ============ FILE STORAGE ============ -->
+  <rect x="40" y="1796" width="1040" height="96" rx="14" fill="#ffffff" stroke="#d8d0c3" stroke-width="1.5"/>
+  <text x="64" y="1826" class="tag">4 · FILES ON DISK</text>
+  <text x="210" y="1826" class="h3">backend/uploads/ (private, random file names, never served publicly)</text>
+  <text x="64" y="1852" class="txt">• uploads/claims/ — bills and reports attached to claims (opened only after a permission check)</text>
+  <text x="64" y="1874" class="txt">• uploads/knowledge/ — indexed PDF/DOCX · sample_docs/ — demo knowledge base (plans/, guides/, manifest.json)</text>
+
+  <!-- ============ NOT BUILT YET ============ -->
+  <rect x="40" y="1910" width="1040" height="110" rx="14" fill="#faf8f4" stroke="#d8d0c3" stroke-dasharray="6 5" stroke-width="1.5"/>
+  <text x="64" y="1940" class="tag">NOT BUILT YET (DISCUSSED)</text>
+  <text x="64" y="1966" class="txt">• Document (KYC) verification at purchase — AI reads ID/RC, Python cross-checks, admin approves</text>
+  <text x="64" y="1988" class="txt">• Azure Blob Storage for uploads — only needed on App Service / containers / several servers</text>
+  <text x="64" y="2010" class="txt">• Docker and cloud deployment · real payment gateway · real e-mail / SMS</text>
+
+  <!-- ============ RIGHT COLUMN ============ -->
+  <!-- How it works -->
+  <rect x="1110" y="140" width="450" height="990" rx="16" fill="#ffffff" stroke="#d8d0c3" stroke-width="1.5"/>
+  <text x="1134" y="176" class="tag">HOW IT WORKS</text>
+  <text x="1134" y="204" class="h2">Example 1: buying a policy</text>
+  <g>
+    <circle cx="1149" cy="242" r="15" fill="#a8895a"/><text x="1149" y="247" text-anchor="middle" class="num">1</text>
+    <text x="1176" y="240" class="h3">Log in</text>
+    <text x="1176" y="261" class="txt">User Service checks the password and</text>
+    <text x="1176" y="280" class="txt">returns a JWT (user id + role).</text>
+
+    <circle cx="1149" cy="320" r="15" fill="#a8895a"/><text x="1149" y="325" text-anchor="middle" class="num">2</text>
+    <text x="1176" y="318" class="h3">Get a price</text>
+    <text x="1176" y="339" class="txt">Policy Service calculates the premium</text>
+    <text x="1176" y="358" class="txt">on the server (age, members, cover, GST).</text>
+
+    <circle cx="1149" cy="398" r="15" fill="#a8895a"/><text x="1149" y="403" text-anchor="middle" class="num">3</text>
+    <text x="1176" y="396" class="h3">Buy</text>
+    <text x="1176" y="417" class="txt">Purchase Service saves it as</text>
+    <text x="1176" y="436" class="txt">PENDING_PAYMENT with a policy number.</text>
+
+    <circle cx="1149" cy="476" r="15" fill="#a8895a"/><text x="1149" y="481" text-anchor="middle" class="num">4</text>
+    <text x="1176" y="474" class="h3">Pay (simulated)</text>
+    <text x="1176" y="495" class="txt">Payment Service records it; Purchase</text>
+    <text x="1176" y="514" class="txt">Service marks the policy ACTIVE.</text>
+
+    <circle cx="1149" cy="554" r="15" fill="#a8895a"/><text x="1149" y="559" text-anchor="middle" class="num">5</text>
+    <text x="1176" y="552" class="h3">Get notified</text>
+    <text x="1176" y="573" class="txt">"Policy activated" appears in the bell;</text>
+    <text x="1176" y="592" class="txt">the PDF certificate can be downloaded.</text>
+    <line x1="1149" y1="257" x2="1149" y2="305" stroke="#e6e0d6" stroke-width="2"/>
+    <line x1="1149" y1="335" x2="1149" y2="383" stroke="#e6e0d6" stroke-width="2"/>
+    <line x1="1149" y1="413" x2="1149" y2="461" stroke="#e6e0d6" stroke-width="2"/>
+    <line x1="1149" y1="491" x2="1149" y2="539" stroke="#e6e0d6" stroke-width="2"/>
+  </g>
+
+  <line x1="1134" y1="626" x2="1536" y2="626" stroke="#e6e0d6" stroke-width="1.5"/>
+  <text x="1134" y="662" class="h2">Example 2: asking Policy Help</text>
+  <g>
+    <circle cx="1149" cy="700" r="15" fill="#26221f"/><text x="1149" y="705" text-anchor="middle" class="num">1</text>
+    <text x="1176" y="698" class="h3">Ask</text>
+    <text x="1176" y="719" class="txt">"My mother was hospitalised for dengue."</text>
+    <text x="1176" y="738" class="txt">The last 6 messages go along for follow-ups.</text>
+
+    <circle cx="1149" cy="778" r="15" fill="#26221f"/><text x="1149" y="783" text-anchor="middle" class="num">2</text>
+    <text x="1176" y="776" class="h3">Find</text>
+    <text x="1176" y="797" class="txt">Search the client's own active plans and</text>
+    <text x="1176" y="816" class="txt">the general guides (meaning + keywords).</text>
+
+    <circle cx="1149" cy="856" r="15" fill="#26221f"/><text x="1149" y="861" text-anchor="middle" class="num">3</text>
+    <text x="1176" y="854" class="h3">Decide</text>
+    <text x="1176" y="875" class="txt">gpt-4.1-mini gives one verdict per policy,</text>
+    <text x="1176" y="894" class="txt">citing the numbered document extracts.</text>
+
+    <circle cx="1149" cy="934" r="15" fill="#26221f"/><text x="1149" y="939" text-anchor="middle" class="num">4</text>
+    <text x="1176" y="932" class="h3">Check</text>
+    <text x="1176" y="953" class="txt">Python applies waiting periods, expiry and</text>
+    <text x="1176" y="972" class="txt">ownership — facts the AI cannot change.</text>
+
+    <circle cx="1149" cy="1012" r="15" fill="#26221f"/><text x="1149" y="1017" text-anchor="middle" class="num">5</text>
+    <text x="1176" y="1010" class="h3">Explain &amp; show</text>
+    <text x="1176" y="1031" class="txt">Friendly answer, key points, next steps,</text>
+    <text x="1176" y="1050" class="txt">sources — then policy cards + File claim.</text>
+    <line x1="1149" y1="715" x2="1149" y2="763" stroke="#e6e0d6" stroke-width="2"/>
+    <line x1="1149" y1="793" x2="1149" y2="841" stroke="#e6e0d6" stroke-width="2"/>
+    <line x1="1149" y1="871" x2="1149" y2="919" stroke="#e6e0d6" stroke-width="2"/>
+    <line x1="1149" y1="949" x2="1149" y2="997" stroke="#e6e0d6" stroke-width="2"/>
+  </g>
+  <text x="1134" y="1100" class="small">Final decision is always made by staff during claim review.</text>
+
+  <!-- AI services -->
+  <rect x="1110" y="1150" width="450" height="280" rx="16" fill="#26221f"/>
+  <text x="1134" y="1184" class="tagw">AI SERVICES (ASSISTANT ONLY)</text>
+  <text x="1134" y="1212" class="h2w">External AI models</text>
+  <rect x="1134" y="1228" width="402" height="76" rx="10" fill="#3d3833"/>
+  <text x="1150" y="1252" class="h3w">Ollama (local, :11434)</text>
+  <text x="1150" y="1273" class="txtw">nomic-embed-text: text → 768 numbers</text>
+  <text x="1150" y="1292" class="smallw">used to index documents and search by meaning</text>
+  <rect x="1134" y="1314" width="402" height="76" rx="10" fill="#3d3833"/>
+  <text x="1150" y="1338" class="h3w">Azure AI Foundry — gpt-4.1-mini</text>
+  <text x="1150" y="1359" class="txtw">rewrite · decide · explain (JSON output)</text>
+  <text x="1150" y="1378" class="smallw">deployment set in .env (AZURE_CHAT_DEPLOYMENT)</text>
+  <text x="1134" y="1414" class="smallw">Offline? Policy Help returns 503; everything else works.</text>
+
+  <!-- Security -->
+  <rect x="1110" y="1450" width="450" height="250" rx="16" fill="#ffffff" stroke="#d8d0c3" stroke-width="1.5"/>
+  <text x="1134" y="1486" class="tag">SECURITY</text>
+  <text x="1134" y="1514" class="h2">How data is protected</text>
+  <g class="txt">
+    <text x="1134" y="1548">✓  bcrypt password hashes · JWT on every request</text>
+    <text x="1134" y="1574">✓  require_client / require_admin guard every API</text>
+    <text x="1134" y="1600">✓  Clients see only their own records and policies</text>
+    <text x="1134" y="1626">✓  Uploads: type/size checked, random names, private</text>
+    <text x="1134" y="1652">✓  AI citations mapped by Python; dates enforced</text>
+    <text x="1134" y="1678">✓  Secrets (DB, JWT, Azure key) only in .env</text>
+  </g>
+
+  <!-- Tech stack -->
+  <rect x="1110" y="1720" width="450" height="300" rx="16" fill="#ffffff" stroke="#d8d0c3" stroke-width="1.5"/>
+  <text x="1134" y="1756" class="tag">TECHNOLOGY</text>
+  <text x="1134" y="1784" class="h2">Tech stack</text>
+  <g>
+    <text x="1134" y="1818" class="label">Frontend</text><text x="1250" y="1818" class="txt">React 18, Vite, React Router, Axios</text>
+    <text x="1134" y="1844" class="label">Charts / PDF</text><text x="1250" y="1844" class="txt">Recharts · jsPDF</text>
+    <text x="1134" y="1870" class="label">Backend</text><text x="1250" y="1870" class="txt">FastAPI, SQLAlchemy 2, Pydantic v2</text>
+    <text x="1134" y="1896" class="label">Database</text><text x="1250" y="1896" class="txt">PostgreSQL 16 + pgvector</text>
+    <text x="1134" y="1922" class="label">AI</text><text x="1250" y="1922" class="txt">gpt-4.1-mini (Azure) · Ollama embeddings</text>
+    <text x="1134" y="1948" class="label">Documents</text><text x="1250" y="1948" class="txt">pypdf · python-docx (no OCR)</text>
+    <text x="1134" y="1974" class="label">Login</text><text x="1250" y="1974" class="txt">JWT tokens + bcrypt hashing</text>
+    <text x="1134" y="2000" class="label">Payments</text><text x="1250" y="2000" class="txt">Simulated (no real money)</text>
+  </g>
+
+  <!-- ============ FOOTER: TODAY vs FUTURE ============ -->
+  <rect x="40" y="2040" width="1520" height="80" rx="14" fill="#f1e9db" stroke="#e0d2b8"/>
+  <text x="64" y="2072" class="h3">Today: a “modular monolith”</text>
+  <text x="64" y="2097" class="txt">One server, seven clearly separated services, one database (+ pgvector) — simple to run and demo.</text>
+  <line x1="760" y1="2078" x2="830" y2="2078" stroke="#a8895a" stroke-width="3" marker-end="url(#arrowBrass)"/>
+  <text x="850" y="2072" class="h3">Future: true microservices</text>
+  <text x="850" y="2097" class="txt">Each service becomes its own app + database; internal calls become REST calls.</text>
+</svg>

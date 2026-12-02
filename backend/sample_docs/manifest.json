@@ -1,0 +1,149 @@
+[
+  {
+    "file": "plans/family_health_shield_policy_wording.docx",
+    "title": "Family Health Shield - Policy Wording",
+    "doc_type": "policy_wording",
+    "plan": "Family Health Shield",
+    "version": "1.0"
+  },
+  {
+    "file": "plans/senior_citizen_care_policy_wording.docx",
+    "title": "Senior Citizen Care - Policy Wording",
+    "doc_type": "policy_wording",
+    "plan": "Senior Citizen Care",
+    "version": "1.0"
+  },
+  {
+    "file": "plans/critical_illness_care_policy_wording.docx",
+    "title": "Critical Illness Care - Policy Wording",
+    "doc_type": "policy_wording",
+    "plan": "Critical Illness Care",
+    "version": "1.0"
+  },
+  {
+    "file": "plans/term_life_secure_policy_wording.docx",
+    "title": "Term Life Secure - Policy Wording",
+    "doc_type": "policy_wording",
+    "plan": "Term Life Secure",
+    "version": "1.0"
+  },
+  {
+    "file": "plans/comprehensive_car_cover_policy_wording.docx",
+    "title": "Comprehensive Car Cover - Policy Wording",
+    "doc_type": "policy_wording",
+    "plan": "Comprehensive Car Cover",
+    "version": "1.0"
+  },
+  {
+    "file": "plans/two_wheeler_protect_policy_wording.docx",
+    "title": "Two-Wheeler Protect - Policy Wording",
+    "doc_type": "policy_wording",
+    "plan": "Two-Wheeler Protect",
+    "version": "1.0"
+  },
+  {
+    "file": "plans/home_protect_plus_policy_wording.docx",
+    "title": "Home Protect Plus - Policy Wording",
+    "doc_type": "policy_wording",
+    "plan": "Home Protect Plus",
+    "version": "1.0"
+  },
+  {
+    "file": "plans/global_travel_guard_policy_wording.docx",
+    "title": "Global Travel Guard - Policy Wording",
+    "doc_type": "policy_wording",
+    "plan": "Global Travel Guard",
+    "version": "1.0"
+  },
+  {
+    "file": "guides/claim_guidelines.docx",
+    "title": "Claim Guidelines",
+    "doc_type": "claim_guidelines",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/faq.docx",
+    "title": "Frequently Asked Questions",
+    "doc_type": "faq",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/terms_and_conditions.docx",
+    "title": "Terms and Conditions",
+    "doc_type": "terms",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/underwriting_guidelines.docx",
+    "title": "Underwriting Guidelines",
+    "doc_type": "underwriting",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/policy_servicing_guide.docx",
+    "title": "Policy Servicing Guide",
+    "doc_type": "terms",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/family_health_shield_benefit_schedule.docx",
+    "title": "Family Health Shield - Benefit Schedule",
+    "doc_type": "policy_wording",
+    "plan": "Family Health Shield",
+    "version": "1.0"
+  },
+  {
+    "file": "guides/glossary_of_insurance_terms.pdf",
+    "title": "Glossary of Insurance Terms",
+    "doc_type": "terms",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/cashless_and_reimbursement_guide.pdf",
+    "title": "Cashless and Reimbursement Guide",
+    "doc_type": "claim_guidelines",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/day_care_procedures_list.pdf",
+    "title": "Day-care Procedures List",
+    "doc_type": "policy_wording",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/critical_illness_list.pdf",
+    "title": "Critical Illness Care - List of Covered Illnesses",
+    "doc_type": "policy_wording",
+    "plan": "Critical Illness Care",
+    "version": "1.0"
+  },
+  {
+    "file": "guides/motor_claims_handbook.pdf",
+    "title": "Motor Claims Handbook",
+    "doc_type": "claim_guidelines",
+    "plan": null,
+    "version": "1.0"
+  },
+  {
+    "file": "guides/travel_emergency_guide.pdf",
+    "title": "Travel Emergency Guide",
+    "doc_type": "claim_guidelines",
+    "plan": "Global Travel Guard",
+    "version": "1.0"
+  },
+  {
+    "file": "guides/home_and_life_claims_guide.pdf",
+    "title": "Home and Life Claims Guide",
+    "doc_type": "claim_guidelines",
+    "plan": null,
+    "version": "1.0"
+  }
+]
