@@ -684,3 +684,44 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
   .search-box { min-width: 0; flex: 1; }
   .toolbar-right { margin-left: 0; }
 }
+
+/* ---------- KYC document check (client upload + admin queue) ---------- */
+.kyc-result { margin-bottom: 14px; }
+.kyc-decision { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); }
+.kyc-decision div { display: flex; flex-direction: column; }
+.kyc-decision small { color: var(--muted); font-size: 0.8rem; }
+.kyc-green { background: var(--green-soft); color: var(--green); }
+.kyc-red { background: var(--red-soft); color: var(--red); }
+.kyc-blue { background: var(--blue-soft); color: var(--blue); }
+.kyc-decision strong { color: var(--text); }
+.kyc-reasons { margin: 10px 0 12px; padding-left: 20px; font-size: 0.9rem; line-height: 1.5; }
+.kyc-doc { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface-2); }
+.kyc-doc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9rem; }
+.kyc-doc-head .text-link { margin-left: auto; }
+.kyc-checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.kyc-checks li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; }
+.kyc-checks svg { flex-shrink: 0; margin-top: 2px; }
+.kyc-check-pass svg { color: var(--green); }
+.kyc-check-fail svg { color: var(--red); }
+.kyc-check-unsure svg { color: var(--amber); }
+.kyc-read { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--border-strong); font-size: 0.85rem; }
+.kyc-read-row { display: contents; }
+.kyc-slot { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px; border: 1px dashed var(--border-strong); border-radius: 10px; background: var(--surface-2); cursor: pointer; }
+.kyc-slot:hover { border-color: var(--accent); }
+.kyc-slot > svg { color: var(--accent); flex-shrink: 0; }
+.kyc-slot > span:first-of-type { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+
+/* AI claim assessment (client claim form + admin claims desk) */
+.claim-box { margin-bottom: 10px; }
+.claim-box .kyc-slot { margin-bottom: 0; }
+.claim-box .file-list { margin: 6px 0 0 12px; }
+.claim-policy, .claim-money { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; }
+.claim-sources { margin: 8px 0 0; font-size: 0.78rem; line-height: 1.4; }
+.claim-history { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
+.claim-history li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.claim-form .small-heading:first-child { margin-top: 0; }
+.claim-form .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.claim-form .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.claim-form .field input { width: 100%; min-width: 0; }
+.decision-box .grid-2 + .btn { margin-top: 10px; }
+@media (max-width: 640px) { .claim-form .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

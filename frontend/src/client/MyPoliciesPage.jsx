@@ -12,10 +12,19 @@ import Icon, { CATEGORY_ICONS } from "../components/Icon";
 import Loader from "../components/Loader";
 import Alert from "../components/Alert";
 import PayModal from "./PayModal";
+import KycUpload from "./KycUpload";
+import Modal from "../components/Modal";
 import { downloadPolicyCertificate } from "../utils/pdf";
 import { daysUntil, formatCurrency, formatDate } from "../utils/format";
 
 const RENEWAL_WINDOW = 30;
+// Purchases still in the document (KYC) check, before payment
+const VERIFICATION_STATUSES = ["PENDING_VERIFICATION", "MANUAL_REVIEW", "KYC_REJECTED"];
+const VERIFICATION_NOTES = {
+  PENDING_VERIFICATION: "Upload your ID documents so we can issue this policy.",
+  MANUAL_REVIEW: "Our team is checking your documents. You will be notified when you can pay.",
+  KYC_REJECTED: "Your documents were not accepted. See why and upload new ones.",
+};
 
 // How much of the policy term has passed, as a percentage
 const termProgress = (p) => {
@@ -31,6 +40,7 @@ export default function MyPolicies() {
   const [filter, setFilter] = useState("ALL");
   const [paying, setPaying] = useState(null);
   const [renewingId, setRenewingId] = useState(null);
+  const [verifying, setVerifying] = useState(null); // purchase whose documents pop-up is open
 
   if (loading) return <Loader />;
   if (error) return <Alert>{error}</Alert>;
@@ -54,11 +64,13 @@ export default function MyPolicies() {
   const tabs = [
     { id: "ALL", label: "All", count: data.length },
     { id: "ACTIVE", label: "Active", count: count("ACTIVE") },
+    { id: "VERIFICATION", label: "Verification", count: data.filter((p) => VERIFICATION_STATUSES.includes(p.status)).length },
     { id: "PENDING_PAYMENT", label: "Awaiting payment", count: count("PENDING_PAYMENT") },
     { id: "EXPIRED", label: "Expired", count: count("EXPIRED") },
     { id: "CANCELLED", label: "Cancelled", count: count("CANCELLED") },
   ];
-  const visible = filter === "ALL" ? data : data.filter((p) => p.status === filter);
+  const visible = data.filter((p) =>
+    filter === "ALL" || p.status === filter || (filter === "VERIFICATION" && VERIFICATION_STATUSES.includes(p.status)));
 
   return (
     <>
@@ -107,8 +119,16 @@ export default function MyPolicies() {
                   </div>
                 )}
                 {renewedIds.has(p.id) && <p className="muted small"><Icon name="refresh" size={13} /> Renewal created</p>}
+                {VERIFICATION_NOTES[p.status] && <p className="hint"><Icon name="shield" size={14} /> {VERIFICATION_NOTES[p.status]}</p>}
 
                 <footer className="card-actions">
+                  {VERIFICATION_STATUSES.includes(p.status) && (
+                    <button type="button" className={`btn btn-sm ${p.status === "MANUAL_REVIEW" ? "btn-ghost" : "btn-primary"}`}
+                      onClick={() => setVerifying(p)}>
+                      <Icon name={p.status === "MANUAL_REVIEW" ? "eye" : "upload"} size={15} />
+                      {p.status === "MANUAL_REVIEW" ? " View check" : " Upload documents"}
+                    </button>
+                  )}
                   {p.status === "PENDING_PAYMENT" && (
                     <button type="button" className="btn btn-primary btn-sm" onClick={() => setPaying(p)}>
                       <Icon name="wallet" size={15} /> Pay now
@@ -132,6 +152,17 @@ export default function MyPolicies() {
             );
           })}
         </div>
+      )}
+
+      {verifying && (
+        <Modal title={`Documents · ${verifying.policy_number}`} onClose={() => { setVerifying(null); reload(); }}>
+          <KycUpload
+            purchaseId={verifying.id}
+            onDecision={(v) => {
+              if (v.decision === "APPROVED") toast.success("Documents verified — you can now pay for this policy.");
+            }}
+          />
+        </Modal>
       )}
 
       {paying && (

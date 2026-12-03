@@ -26,6 +26,7 @@ import ClientsPage from "../admin/ClientsPage";
 import ClientDetailsPage from "../admin/ClientDetailsPage";
 import ManagePolicies from "../admin/PoliciesPage";
 import PurchasesPage from "../admin/PurchasesPage";
+import VerificationsPage from "../admin/VerificationsPage";
 import AdminPayments from "../admin/PaymentsPage";
 import AdminClaims from "../admin/ClaimsPage";
 import AdminSupport from "../admin/SupportPage";
@@ -76,6 +77,7 @@ export default function AppRoutes() {
           <Route path="clients/:id" element={<ClientDetailsPage />} />
           <Route path="policies" element={<ManagePolicies />} />
           <Route path="purchases" element={<PurchasesPage />} />
+          <Route path="verifications" element={<VerificationsPage />} />
           <Route path="payments" element={<AdminPayments />} />
           <Route path="claims" element={<AdminClaims />} />
           <Route path="support" element={<AdminSupport />} />

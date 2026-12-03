@@ -9,6 +9,7 @@ import { getMyPurchases, purchasePolicy } from "../services/purchaseService";
 import { getErrorMessage } from "../services/api";
 import QuoteCalculator from "../plans/QuoteCalculator";
 import PaymentForm from "./PaymentForm";
+import KycUpload from "./KycUpload";
 import StepIndicator from "../components/StepIndicator";
 import FormField from "../components/FormField";
 import Icon, { CATEGORY_ICONS } from "../components/Icon";
@@ -17,10 +18,10 @@ import Alert from "../components/Alert";
 import { downloadPolicyCertificate } from "../utils/pdf";
 import { durationLabel, formatCurrency, formatDate } from "../utils/format";
 
-const STEPS = ["Plan & price", "Nominee", "Review", "Payment", "Done"];
+const STEPS = ["Plan & price", "Nominee", "Review", "Documents", "Payment", "Done"];
 const RELATIONS = ["Spouse", "Father", "Mother", "Son", "Daughter", "Brother", "Sister", "Other"];
 
-// Buying a policy, one step at a time: price → nominee → review → pay → certificate
+// Buying a policy, one step at a time: price → nominee → review → documents (AI KYC check) → pay → certificate
 export default function BuyWizardPage() {
   const { policyId } = useParams();
   const [params] = useSearchParams();
@@ -37,12 +38,13 @@ export default function BuyWizardPage() {
   const [purchase, setPurchase] = useState(null);
   const [creating, setCreating] = useState(false);
   const [stepError, setStepError] = useState("");
+  const [kycDecision, setKycDecision] = useState(null); // APPROVED / REJECTED / MANUAL_REVIEW after the check
 
   const { pay, busy, error: payError } = usePayment(async (payment) => {
     const updated = (await getMyPurchases()).find((p) => p.id === purchase.id);
     setPurchase({ ...updated, transaction_id: payment.transaction_id });
     toast.success("Payment successful — your policy is active!");
-    setStep(4);
+    setStep(5);
   });
 
   if (loading) return <Loader />;
@@ -153,13 +155,40 @@ export default function BuyWizardPage() {
               <div className="wizard-actions">
                 <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>Back</button>
                 <button type="button" className="btn btn-primary" disabled={!agreed || creating} onClick={confirmPurchase}>
-                  {creating ? "Please wait..." : <>Proceed to payment <Icon name="arrow" size={16} /></>}
+                  {creating ? "Please wait..." : <>Continue to documents <Icon name="arrow" size={16} /></>}
                 </button>
               </div>
             </>
           )}
 
           {step === 3 && purchase && (
+            <>
+              <h2>Verify your identity</h2>
+              <p className="muted small">
+                Policy <strong>{purchase.policy_number}</strong> is reserved. Our automatic check reads your document
+                and compares it with your profile — you only pay after it is verified.
+              </p>
+              <KycUpload purchaseId={purchase.id} onDecision={(v) => setKycDecision(v.decision)} />
+              {kycDecision === "APPROVED" && (
+                <div className="wizard-actions">
+                  <span />
+                  <button type="button" className="btn btn-primary" onClick={() => setStep(4)}>
+                    Continue to payment <Icon name="arrow" size={16} />
+                  </button>
+                </div>
+              )}
+              {kycDecision === "MANUAL_REVIEW" && (
+                <div className="wizard-actions">
+                  <span className="muted small">We will notify you when the check is done — then pay from My Policies.</span>
+                  <button type="button" className="btn btn-primary" onClick={() => navigate("/client/my-policies")}>
+                    Go to My Policies
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          {step === 4 && purchase && (
             <>
               <h2>Payment</h2>
               <p className="muted small">
@@ -170,7 +199,7 @@ export default function BuyWizardPage() {
             </>
           )}
 
-          {step === 4 && purchase && (
+          {step === 5 && purchase && (
             <div className="success-panel">
               <span className="success-icon"><Icon name="tick" size={40} strokeWidth={2.5} /></span>
               <h2>You're covered!</h2>
@@ -193,7 +222,7 @@ export default function BuyWizardPage() {
           )}
         </section>
 
-        {step < 4 && (
+        {step < 5 && (
           <aside className="card wizard-summary">
             <h3>Order summary</h3>
             <p className="muted small">{policy.name}</p>

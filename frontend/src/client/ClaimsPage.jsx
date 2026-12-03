@@ -2,35 +2,40 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import useFetch from "../hooks/useFetch";
 import useToast from "../hooks/useToast";
-import { getMyClaims, openClaimDocument, submitClaim, uploadClaimDocuments } from "../services/claimService";
+import useElapsedSeconds from "../hooks/useElapsedSeconds";
+import { assessClaim, getClaimTypes, getMyClaims, openClaimDocument, uploadClaimDocuments } from "../services/claimService";
 import { getMyPurchases } from "../services/purchaseService";
+import { getMyProfile } from "../services/userService";
 import { getErrorMessage } from "../services/api";
 import PageHeader from "../components/PageHeader";
 import DataTable from "../components/DataTable";
 import StatusBadge from "../components/StatusBadge";
 import ClaimTimeline from "../components/ClaimTimeline";
+import ClaimAssessment from "../components/ClaimAssessment";
 import Modal from "../components/Modal";
 import FormField from "../components/FormField";
 import Icon from "../components/Icon";
 import Loader from "../components/Loader";
 import Alert from "../components/Alert";
-import { formatCurrency, formatDate, formatFileSize, today } from "../utils/format";
+import ClaimForm from "./ClaimForm";
+import { formatCurrency, formatDate, formatFileSize } from "../utils/format";
 
-const MAX_FILES = 5;
+const MAX_FILES = 8; // same limit as the server
 const MAX_MB = 5;
 const ACCEPT = ".pdf,.jpg,.jpeg,.png";
-const EMPTY_FORM = { purchase_id: "", amount: "", incident_date: "", description: "" };
 const STATUS_OPTIONS = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "SETTLED"].map((s) => ({
   value: s, label: s.replace("_", " ").toLowerCase(),
 }));
 
 const loadClaimsPage = async () => {
-  const [claims, purchases] = await Promise.all([getMyClaims(), getMyPurchases()]);
-  return { claims, activePolicies: purchases.filter((p) => p.status === "ACTIVE") };
+  const [claims, purchases, types, profile] = await Promise.all([
+    getMyClaims(), getMyPurchases(), getClaimTypes(), getMyProfile(),
+  ]);
+  return { claims, types, profile, activePolicies: purchases.filter((p) => p.status === "ACTIVE") };
 };
 
 function checkFiles(files) {
-  if (files.length > MAX_FILES) return `You can attach up to ${MAX_FILES} files.`;
+  if (files.length > MAX_FILES) return `A claim can have up to ${MAX_FILES} files.`;
   const big = files.find((f) => f.size > MAX_MB * 1024 * 1024);
   return big ? `${big.name} is larger than ${MAX_MB} MB.` : "";
 }
@@ -42,8 +47,8 @@ function FilePicker({ files, onChange }) {
     <div className="file-picker">
       <button type="button" className="dropzone" onClick={() => input.current.click()}>
         <Icon name="upload" size={22} />
-        <span>Click to attach bills, reports or photos</span>
-        <small className="muted">PDF, JPG or PNG · up to {MAX_FILES} files · {MAX_MB} MB each</small>
+        <span>Click to attach more documents</span>
+        <small className="muted">PDF, JPG or PNG · {MAX_MB} MB each</small>
       </button>
       <input ref={input} type="file" multiple accept={ACCEPT} hidden
         onChange={(e) => {
@@ -65,17 +70,102 @@ function FilePicker({ files, onChange }) {
   );
 }
 
-export default function ClientClaims() {
+// The "Track" pop-up: progress, details, the AI result, and (while open) more documents / running the check
+function ClaimDetails({ claim, types, onChanged }) {
   const toast = useToast();
-  const { data, loading, error, reload } = useFetch(useCallback(loadClaimsPage, []));
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [files, setFiles] = useState([]);
-  const [formError, setFormError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [viewing, setViewing] = useState(null);
   const [moreFiles, setMoreFiles] = useState([]);
-  const [uploading, setUploading] = useState(false);
+  const [kind, setKind] = useState("other");
+  const [busy, setBusy] = useState(""); // "", "uploading", "checking"
+  const seconds = useElapsedSeconds(busy === "checking");
+  const openDoc = (doc) => openClaimDocument(doc).catch((err) => toast.error(getErrorMessage(err)));
+  const typeLabel = Object.values(types.by_category).flat().find((t) => t.key === claim.claim_type)?.label;
+
+  const act = async (name, action, message) => {
+    setBusy(name);
+    try {
+      const updated = await action();
+      onChanged(updated);
+      if (message) toast.success(message);
+      return true;
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      return false;
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const upload = () => {
+    const problem = checkFiles([...claim.documents, ...moreFiles]);
+    if (problem) return toast.error(problem);
+    act("uploading", () => uploadClaimDocuments(claim.id, moreFiles, kind), "Documents uploaded")
+      .then((ok) => ok && setMoreFiles([]));
+  };
+
+  const canAddFiles = ["PENDING", "UNDER_REVIEW"].includes(claim.status) && claim.documents.length < MAX_FILES;
+  return (
+    <>
+      <ClaimTimeline claim={claim} />
+      <dl className="details">
+        <dt>Policy</dt><dd>{claim.policy_name}</dd>
+        {typeLabel && (<><dt>Claim for</dt><dd>{typeLabel}</dd></>)}
+        {claim.affected_relation && claim.affected_relation !== "Self" && (
+          <><dt>Person</dt><dd>{claim.affected_name} ({claim.affected_relation})</dd></>
+        )}
+        <dt>Claimed</dt><dd>{formatCurrency(claim.amount)}</dd>
+        {claim.approved_amount && (<><dt>Approved</dt><dd>{formatCurrency(claim.approved_amount)}</dd></>)}
+        <dt>Incident date</dt><dd>{formatDate(claim.incident_date)}</dd>
+        {claim.place && (<><dt>Place</dt><dd>{claim.place}</dd></>)}
+        {claim.admin_remarks && !claim.assessment && (<><dt>Remarks</dt><dd>{claim.admin_remarks}</dd></>)}
+      </dl>
+      <p className="description">{claim.description}</p>
+
+      {claim.assessment ? (
+        <ClaimAssessment claim={claim} onOpenDocument={openDoc} />
+      ) : (
+        <>
+          <h3 className="small-heading">Documents ({claim.documents.length})</h3>
+          {claim.documents.length === 0 ? <p className="muted small">No documents attached.</p> : (
+            <ul className="doc-list">
+              {claim.documents.map((doc) => (
+                <li key={doc.id}>
+                  <Icon name="paperclip" size={14} /> {doc.filename} <small className="muted">{formatFileSize(doc.size_bytes)}</small>
+                  <button type="button" className="text-link" onClick={() => openDoc(doc)}>Open</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {canAddFiles && (
+        <>
+          <FormField label="Add documents to the box" id="kind" as="select" value={kind} onChange={(e) => setKind(e.target.value)}>
+            {types.document_kinds.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
+          </FormField>
+          <FilePicker files={moreFiles} onChange={setMoreFiles} />
+          {moreFiles.length > 0 && (
+            <button type="button" className="btn btn-ghost btn-block" disabled={Boolean(busy)} onClick={upload}>
+              {busy === "uploading" ? "Uploading..." : `Upload ${moreFiles.length} file(s)`}
+            </button>
+          )}
+        </>
+      )}
+      {claim.status === "PENDING" && !claim.assessment && (
+        <button type="button" className="btn btn-primary btn-block" disabled={Boolean(busy)}
+          onClick={() => act("checking", () => assessClaim(claim.id))}>
+          {busy === "checking" ? `Checking your claim… ${seconds}s (usually 10–20 s)` :
+            <><Icon name="shield" size={16} /> Submit for the automatic check</>}
+        </button>
+      )}
+    </>
+  );
+}
+
+export default function ClientClaims() {
+  const { data, loading, error, reload } = useFetch(useCallback(loadClaimsPage, []));
+  const [formFor, setFormFor] = useState(null); // null = closed, {} = blank form, or {purchase_id, description}
+  const [viewing, setViewing] = useState(null);
   const [params, setParams] = useSearchParams();
 
   // Opened from Policy Help's "File claim" button: /client/claims?purchase_id=12&description=...
@@ -84,57 +174,20 @@ export default function ClientClaims() {
     if (!data || !params.has("purchase_id")) return;
     const purchaseId = params.get("purchase_id");
     const isActive = data.activePolicies.some((p) => String(p.id) === purchaseId);
-    setForm({ ...EMPTY_FORM, purchase_id: isActive ? purchaseId : "", description: params.get("description") || "" });
-    setShowForm(data.activePolicies.length > 0);
+    if (data.activePolicies.length > 0) {
+      setFormFor({ purchase_id: isActive ? purchaseId : "", description: params.get("description") || "" });
+    }
     setParams({}, { replace: true });
   }, [data, params, setParams]);
-
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const problem = form.description.trim().length < 10 ? "Please describe the incident (at least 10 characters)." : checkFiles(files);
-    if (problem) return setFormError(problem);
-    setFormError("");
-    setSubmitting(true);
-    try {
-      const claim = await submitClaim({ ...form, purchase_id: Number(form.purchase_id), amount: Number(form.amount) });
-      if (files.length) await uploadClaimDocuments(claim.id, files);
-      toast.success(`Claim #${claim.id} submitted${files.length ? ` with ${files.length} document(s)` : ""}`);
-      setShowForm(false);
-      setForm(EMPTY_FORM);
-      setFiles([]);
-      reload();
-    } catch (err) {
-      setFormError(getErrorMessage(err));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const uploadMore = async () => {
-    const problem = checkFiles([...viewing.documents, ...moreFiles]);
-    if (problem) return toast.error(problem);
-    setUploading(true);
-    try {
-      const updated = await uploadClaimDocuments(viewing.id, moreFiles);
-      setViewing(updated);
-      setMoreFiles([]);
-      toast.success("Documents uploaded");
-      reload();
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const openDoc = (doc) => openClaimDocument(doc).catch((err) => toast.error(getErrorMessage(err)));
 
   if (loading) return <Loader />;
   if (error) return <Alert>{error}</Alert>;
 
-  const selected = data.activePolicies.find((p) => p.id === Number(form.purchase_id));
+  const closeForm = (changed) => {
+    setFormFor(null);
+    if (changed) reload();
+  };
+
   const columns = [
     { key: "id", label: "Claim #", render: (r) => <strong>#{r.id}</strong> },
     { key: "policy_name", label: "Policy" },
@@ -146,7 +199,7 @@ export default function ClientClaims() {
       key: "action",
       label: "",
       render: (r) => (
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setViewing(r); setMoreFiles([]); }}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setViewing(r)}>
           <Icon name="eye" size={14} /> Track
         </button>
       ),
@@ -157,9 +210,9 @@ export default function ClientClaims() {
     <>
       <PageHeader
         title="My Claims"
-        subtitle="Submit a claim, attach documents and track its progress"
+        subtitle="Submit a claim with your documents — simple claims are decided automatically in seconds"
         action={
-          <button type="button" className="btn btn-primary" onClick={() => setShowForm(true)} disabled={data.activePolicies.length === 0}>
+          <button type="button" className="btn btn-primary" onClick={() => setFormFor({})} disabled={data.activePolicies.length === 0}>
             <Icon name="plus" size={16} /> New claim
           </button>
         }
@@ -175,66 +228,17 @@ export default function ClientClaims() {
         />
       </div>
 
-      {showForm && (
-        <Modal title="Submit a claim" onClose={() => !submitting && setShowForm(false)}>
-          <form onSubmit={handleSubmit}>
-            <Alert>{formError}</Alert>
-            <FormField label="Policy" id="purchase_id" name="purchase_id" as="select" required value={form.purchase_id} onChange={handleChange}>
-              <option value="">Select a policy</option>
-              {data.activePolicies.map((p) => (
-                <option key={p.id} value={p.id}>{p.policy_name} · {p.policy_number}</option>
-              ))}
-            </FormField>
-            {selected && <p className="muted small">Maximum claim: {formatCurrency(selected.coverage_amount)} · covered since {formatDate(selected.start_date)}</p>}
-            <div className="grid-2">
-              <FormField label="Claim amount (₹)" id="amount" name="amount" type="number" min="1" required value={form.amount} onChange={handleChange} />
-              <FormField label="Incident date" id="incident_date" name="incident_date" type="date" min={selected?.start_date}
-                max={today()} required value={form.incident_date} onChange={handleChange} />
-            </div>
-            <FormField label="What happened?" id="description" name="description" as="textarea" rows="4" required
-              value={form.description} onChange={handleChange} />
-            <FilePicker files={files} onChange={setFiles} />
-            <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-              {submitting ? "Submitting..." : "Submit claim"}
-            </button>
-          </form>
+      {formFor && (
+        <Modal title="Submit a claim" onClose={() => closeForm(true)}>
+          <ClaimForm policies={data.activePolicies} claims={data.claims} types={data.types} profile={data.profile}
+            initial={formFor} onClose={closeForm} />
         </Modal>
       )}
 
       {viewing && (
         <Modal title={`Claim #${viewing.id}`} onClose={() => setViewing(null)}>
-          <ClaimTimeline claim={viewing} />
-          <dl className="details">
-            <dt>Policy</dt><dd>{viewing.policy_name}</dd>
-            <dt>Claimed</dt><dd>{formatCurrency(viewing.amount)}</dd>
-            {viewing.approved_amount && (<><dt>Approved</dt><dd>{formatCurrency(viewing.approved_amount)}</dd></>)}
-            <dt>Incident date</dt><dd>{formatDate(viewing.incident_date)}</dd>
-            {viewing.admin_remarks && (<><dt>Remarks</dt><dd>{viewing.admin_remarks}</dd></>)}
-          </dl>
-          <p className="description">{viewing.description}</p>
-          <h3 className="small-heading">Documents ({viewing.documents.length})</h3>
-          {viewing.documents.length === 0 ? (
-            <p className="muted small">No documents attached.</p>
-          ) : (
-            <ul className="doc-list">
-              {viewing.documents.map((doc) => (
-                <li key={doc.id}>
-                  <Icon name="paperclip" size={14} /> {doc.filename} <small className="muted">{formatFileSize(doc.size_bytes)}</small>
-                  <button type="button" className="text-link" onClick={() => openDoc(doc)}>Open</button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {["PENDING", "UNDER_REVIEW"].includes(viewing.status) && viewing.documents.length < MAX_FILES && (
-            <>
-              <FilePicker files={moreFiles} onChange={setMoreFiles} />
-              {moreFiles.length > 0 && (
-                <button type="button" className="btn btn-primary btn-block" disabled={uploading} onClick={uploadMore}>
-                  {uploading ? "Uploading..." : `Upload ${moreFiles.length} file(s)`}
-                </button>
-              )}
-            </>
-          )}
+          <ClaimDetails claim={viewing} types={data.types}
+            onChanged={(updated) => { setViewing(updated); reload(); }} />
         </Modal>
       )}
     </>

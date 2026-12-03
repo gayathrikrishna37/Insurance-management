@@ -4,11 +4,18 @@ import api from "./api";
 export const submitClaim = (data) => api.post("/claims", data).then((r) => r.data);
 export const getMyClaims = () => api.get("/claims/my").then((r) => r.data);
 
-export const uploadClaimDocuments = (claimId, files) => {
+// Claim types per plan category + the documents each needs (builds the claim form)
+export const getClaimTypes = () => api.get("/claims/types").then((r) => r.data);
+
+// kind = the upload box: "bill", "medical", "report" or "other"
+export const uploadClaimDocuments = (claimId, files, kind = "other") => {
   const form = new FormData();
   files.forEach((file) => form.append("files", file));
-  return api.post(`/claims/${claimId}/documents`, form).then((r) => r.data);
+  return api.post(`/claims/${claimId}/documents`, form, { params: { kind } }).then((r) => r.data);
 };
+
+// Runs the automatic AI assessment (~10-20 s): returns the claim with its new status and assessment
+export const assessClaim = (claimId) => api.post(`/claims/${claimId}/assess`, null, { timeout: 180000 }).then((r) => r.data);
 
 // Downloads need the JWT, so we fetch the file as a "blob" and open it in a new tab
 export const openClaimDocument = async (doc) => {

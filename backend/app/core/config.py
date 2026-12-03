@@ -25,13 +25,17 @@ class Settings(BaseSettings):
     # Chat model on Azure AI Foundry (OpenAI-compatible). The key lives only in .env — never log it.
     AZURE_FOUNDRY_ENDPOINT: str = ""
     AZURE_FOUNDRY_API_KEY: str = ""
-    AZURE_CHAT_DEPLOYMENT: str = "gpt-4.1-nano-1"
+    AZURE_CHAT_DEPLOYMENT: str = "gpt-4.1-mini-1"
     # Embeddings from the local Ollama server
     OLLAMA_URL: str = "http://localhost:11434"
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
     EMBED_DIM: int = 768
     # Knowledge documents uploaded by the admin (PDF/DOCX)
     KNOWLEDGE_MAX_MB: int = 15
+
+    # ---- AI claim assessment ----
+    # The AI may approve a claim on its own only up to this payout (₹); bigger claims always go to an admin.
+    CLAIM_AUTO_APPROVE_LIMIT: float = 100000
 
 
 settings = Settings()

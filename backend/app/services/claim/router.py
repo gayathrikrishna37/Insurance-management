@@ -1,16 +1,27 @@
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user, require_admin, require_client
 from app.services.claim import service
-from app.services.claim.schemas import ClaimCreate, ClaimDecision, ClaimOut, ClaimStats
+from app.services.claim.schemas import ClaimCreate, ClaimDecision, ClaimOut, ClaimStats, ClaimTypesOut
 
 router = APIRouter(prefix="/api/claims", tags=["Claim Service"])
 
 
 # ---------- Client ----------
+@router.get("/types", response_model=ClaimTypesOut)
+def claim_types(_: CurrentUser = Depends(get_current_user)):
+    return service.claim_types()
+
+
+# A normal (non-async) function: FastAPI runs it in a worker thread, so the slow AI work does not block the server
+@router.post("/{claim_id}/assess", response_model=ClaimOut)
+def assess_claim(claim_id: int, user: CurrentUser = Depends(require_client), db: Session = Depends(get_db)):
+    return service.assess(db, user, claim_id)
+
+
 @router.post("", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
 def submit_claim(data: ClaimCreate, user: CurrentUser = Depends(require_client), db: Session = Depends(get_db)):
     return service.submit_claim(db, user, data)
@@ -25,10 +36,11 @@ def my_claims(user: CurrentUser = Depends(require_client), db: Session = Depends
 async def upload_documents(
     claim_id: int,
     files: list[UploadFile] = File(...),
+    kind: str = Query("other", description="bill, medical, report or other"),
     user: CurrentUser = Depends(require_client),
     db: Session = Depends(get_db),
 ):
-    return await service.add_documents(db, user, claim_id, files)
+    return await service.add_documents(db, user, claim_id, files, kind)
 
 
 # ---------- Client or admin ----------

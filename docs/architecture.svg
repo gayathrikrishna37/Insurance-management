@@ -40,7 +40,7 @@
     <path d="M4 7l-3 7M4 7l3 7M1 14a3 3 0 0 0 6 0M20 7l-3 7M20 7l3 7M17 14a3 3 0 0 0 6 0"/>
   </g>
   <text x="105" y="62" class="title">SecureLife Insurance Management System</text>
-  <text x="107" y="92" class="subtitle">System architecture — website, server, AI assistant and database (local MVP)</text>
+  <text x="107" y="92" class="subtitle">System architecture — website, server, AI assistant and database (local MVP) · AI pipelines step by step: docs/ai-pipeline.svg</text>
 
   <!-- ============ USERS ============ -->
   <text x="40" y="150" class="tag">WHO USES IT</text>
@@ -91,10 +91,10 @@
   <text x="334" y="376" class="h3">Client module</text>
   <text x="334" y="394" class="mono">src/client/</text>
   <text x="334" y="422" class="txt2">• Dashboard &amp; alerts</text>
-  <text x="334" y="446" class="txt2">• 5-step buy wizard</text>
+  <text x="334" y="446" class="txt2" font-weight="700">• Buy wizard + ID check (AI)</text>
   <text x="334" y="470" class="txt2">• My policies · renew · PDF</text>
   <text x="334" y="494" class="txt2">• Payments &amp; receipts</text>
-  <text x="334" y="518" class="txt2">• Claims + documents</text>
+  <text x="334" y="518" class="txt2" font-weight="700">• Claims + AI claim check</text>
   <text x="334" y="542" class="txt2" font-weight="700">• Policy Help (AI chat)</text>
   <text x="334" y="566" class="txt2">• Support · Profile</text>
   <text x="334" y="588" class="small">Only role = client</text>
@@ -117,9 +117,10 @@
   <text x="838" y="422" class="txt2">• Dashboard &amp; reports</text>
   <text x="838" y="446" class="txt2">• Clients · Plans</text>
   <text x="838" y="470" class="txt2">• Purchases · Refunds</text>
-  <text x="838" y="494" class="txt2">• Claims desk</text>
+  <text x="838" y="494" class="txt2" font-weight="700">• Claims desk (AI + override)</text>
   <text x="838" y="518" class="txt2">• Support · Activity log</text>
   <text x="838" y="542" class="txt2" font-weight="700">• Knowledge Base (AI docs)</text>
+  <text x="838" y="566" class="txt2" font-weight="700">• KYC queue (AI-checked IDs)</text>
   <text x="838" y="588" class="small">Only role = admin</text>
 
   <!-- ============ API ARROW ============ -->
@@ -144,7 +145,7 @@
   <!-- core strip -->
   <rect x="64" y="772" width="992" height="56" rx="10" fill="#f1e9db" stroke="#e0d2b8"/>
   <text x="84" y="796" class="h3">core/ — shared foundation</text>
-  <text x="84" y="816" class="txt">config.py (settings from .env) · database.py · security.py (bcrypt, JWT, require_client / require_admin) · dates.py</text>
+  <text x="84" y="816" class="txt">config.py (.env settings) · database.py · security.py (bcrypt, JWT, roles) · dates.py · documents.py · llm.py (only file calling AI)</text>
 
   <!-- Service cards: row 1 -->
   <g>
@@ -171,10 +172,10 @@
     <text x="758" y="872" class="h3">③ Purchase Service</text>
     <text x="758" y="891" class="mono">/api/purchases</text>
     <text x="758" y="917" class="txt">• Buy with nominee · policy no.</text>
-    <text x="758" y="939" class="txt">• Expiry · 30-day renewal window</text>
-    <text x="758" y="961" class="txt">• PENDING_PAYMENT → ACTIVE</text>
-    <text x="758" y="980" class="small">Uses: Policy (price), User, Notification</text>
-    <text x="758" y="998" class="small">Table: purchases</text>
+    <text x="758" y="939" class="txt">• KYC: AI reads ID / RC (kyc.py)</text>
+    <text x="758" y="961" class="txt">• VERIFY → PAY → ACTIVE · renew</text>
+    <text x="758" y="980" class="small">Uses: Policy (price), User, Notification, AI</text>
+    <text x="758" y="998" class="small">Tables: purchases + KYC documents / decisions</text>
   </g>
 
   <!-- Service cards: row 2 -->
@@ -193,11 +194,11 @@
     <rect x="400" y="1028" width="6" height="170" rx="3" fill="#a8895a"/>
     <text x="422" y="1056" class="h3">⑤ Claim Service</text>
     <text x="422" y="1075" class="mono">/api/claims</text>
-    <text x="422" y="1101" class="txt">• Submit + upload documents</text>
-    <text x="422" y="1123" class="txt">• Review → approve / reject → settle</text>
-    <text x="422" y="1145" class="txt">• Partial approval · statistics</text>
-    <text x="422" y="1164" class="small">Uses: Purchase, User, Notification</text>
-    <text x="422" y="1182" class="small">Tables: claims, claim_documents</text>
+    <text x="422" y="1101" class="txt">• Claim types · documents per kind</text>
+    <text x="422" y="1123" class="txt" font-weight="700">• AI reads docs, Python decides</text>
+    <text x="422" y="1145" class="txt">• Unsure → admin · override · settle</text>
+    <text x="422" y="1164" class="small">Uses: Purchase, Assistant, Notification</text>
+    <text x="422" y="1182" class="small">Tables: claims, claim_documents, claim_assessments</text>
 
     <rect x="736" y="1028" width="320" height="170" rx="12" fill="#faf8f4" stroke="#e6e0d6"/>
     <rect x="736" y="1028" width="6" height="170" rx="3" fill="#a8895a"/>
@@ -216,7 +217,7 @@
     <rect x="64" y="1212" width="6" height="206" rx="3" fill="#26221f"/>
     <text x="86" y="1240" class="h3">⑦ Assistant Service — "Policy Help" (RAG chatbot)</text>
     <text x="520" y="1240" class="mono">/api/assistant</text>
-    <text x="660" y="1240" class="small">llm.py = the only file that calls AI · ingestion.py = read + chunk</text>
+    <text x="660" y="1240" class="small">core/llm.py = the only file that calls AI · ingestion.py = read + chunk</text>
 
     <!-- pipeline chips -->
     <g>
@@ -287,20 +288,23 @@
       <rect x="728" y="1658" width="156" height="32" rx="16" fill="#d9c29a"/><text x="806" y="1679" text-anchor="middle">knowledge_chunks</text>
       <rect x="894" y="1658" width="162" height="32" rx="16" fill="#d9c29a"/><text x="975" y="1679" text-anchor="middle">waiting_rules</text>
     </g>
-    <text x="64" y="1722" class="txtw">Each service owns its tables and links to others only by ID. Gold = assistant tables (vector + keyword indexes).</text>
+      <rect x="64" y="1700" width="170" height="32" rx="16" fill="#f1e9db" font-size="13"/><text x="149" y="1721" text-anchor="middle" font-size="13" font-weight="600" fill="#26221f">purchase_documents</text>
+      <rect x="244" y="1700" width="190" height="32" rx="16" fill="#f1e9db"/><text x="339" y="1721" text-anchor="middle" font-size="13" font-weight="600" fill="#26221f">purchase_verifications</text>
+    <rect x="444" y="1700" width="170" height="32" rx="16" fill="#f1e9db"/><text x="529" y="1721" text-anchor="middle" font-size="13" font-weight="600" fill="#26221f">claim_assessments</text>
+    <text x="630" y="1721" class="txtw">Linked only by ID · gold = assistant</text>
   </g>
 
   <!-- ============ FILE STORAGE ============ -->
   <rect x="40" y="1796" width="1040" height="96" rx="14" fill="#ffffff" stroke="#d8d0c3" stroke-width="1.5"/>
   <text x="64" y="1826" class="tag">4 · FILES ON DISK</text>
   <text x="210" y="1826" class="h3">backend/uploads/ (private, random file names, never served publicly)</text>
-  <text x="64" y="1852" class="txt">• uploads/claims/ — bills and reports attached to claims (opened only after a permission check)</text>
+  <text x="64" y="1852" class="txt">• uploads/claims/ — claim bills and reports · uploads/kyc/ — ID / RC for purchase checks (permission check)</text>
   <text x="64" y="1874" class="txt">• uploads/knowledge/ — indexed PDF/DOCX · sample_docs/ — demo knowledge base (plans/, guides/, manifest.json)</text>
 
   <!-- ============ NOT BUILT YET ============ -->
   <rect x="40" y="1910" width="1040" height="110" rx="14" fill="#faf8f4" stroke="#d8d0c3" stroke-dasharray="6 5" stroke-width="1.5"/>
   <text x="64" y="1940" class="tag">NOT BUILT YET (DISCUSSED)</text>
-  <text x="64" y="1966" class="txt">• Document (KYC) verification at purchase — AI reads ID/RC, Python cross-checks, admin approves</text>
+  <text x="64" y="1966" class="txt">• Insured member names per policy · health declaration · government ID lookups (DigiLocker, Vahan)</text>
   <text x="64" y="1988" class="txt">• Azure Blob Storage for uploads — only needed on App Service / containers / several servers</text>
   <text x="64" y="2010" class="txt">• Docker and cloud deployment · real payment gateway · real e-mail / SMS</text>
 
@@ -321,9 +325,9 @@
     <text x="1176" y="358" class="txt">on the server (age, members, cover, GST).</text>
 
     <circle cx="1149" cy="398" r="15" fill="#a8895a"/><text x="1149" y="403" text-anchor="middle" class="num">3</text>
-    <text x="1176" y="396" class="h3">Buy</text>
-    <text x="1176" y="417" class="txt">Purchase Service saves it as</text>
-    <text x="1176" y="436" class="txt">PENDING_PAYMENT with a policy number.</text>
+    <text x="1176" y="396" class="h3">Buy + upload ID</text>
+    <text x="1176" y="417" class="txt">AI reads the ID; Python checks name, age,</text>
+    <text x="1176" y="436" class="txt">expiry → approved, rejected or admin review.</text>
 
     <circle cx="1149" cy="476" r="15" fill="#a8895a"/><text x="1149" y="481" text-anchor="middle" class="num">4</text>
     <text x="1176" y="474" class="h3">Pay (simulated)</text>
@@ -372,11 +376,11 @@
     <line x1="1149" y1="871" x2="1149" y2="919" stroke="#e6e0d6" stroke-width="2"/>
     <line x1="1149" y1="949" x2="1149" y2="997" stroke="#e6e0d6" stroke-width="2"/>
   </g>
-  <text x="1134" y="1100" class="small">Final decision is always made by staff during claim review.</text>
+  <text x="1134" y="1100" class="small">The AI claim check reuses steps 2–4 on the incident date.</text>
 
   <!-- AI services -->
   <rect x="1110" y="1150" width="450" height="280" rx="16" fill="#26221f"/>
-  <text x="1134" y="1184" class="tagw">AI SERVICES (ASSISTANT ONLY)</text>
+  <text x="1134" y="1184" class="tagw">AI SERVICES (POLICY HELP + KYC + CLAIMS)</text>
   <text x="1134" y="1212" class="h2w">External AI models</text>
   <rect x="1134" y="1228" width="402" height="76" rx="10" fill="#3d3833"/>
   <text x="1150" y="1252" class="h3w">Ollama (local, :11434)</text>
@@ -384,9 +388,9 @@
   <text x="1150" y="1292" class="smallw">used to index documents and search by meaning</text>
   <rect x="1134" y="1314" width="402" height="76" rx="10" fill="#3d3833"/>
   <text x="1150" y="1338" class="h3w">Azure AI Foundry — gpt-4.1-mini</text>
-  <text x="1150" y="1359" class="txtw">rewrite · decide · explain (JSON output)</text>
+  <text x="1150" y="1359" class="txtw">rewrite · decide · explain · read IDs + claim docs</text>
   <text x="1150" y="1378" class="smallw">deployment set in .env (AZURE_CHAT_DEPLOYMENT)</text>
-  <text x="1134" y="1414" class="smallw">Offline? Policy Help returns 503; everything else works.</text>
+  <text x="1134" y="1414" class="smallw">Offline? Policy Help → 503; KYC + claims → admin review.</text>
 
   <!-- Security -->
   <rect x="1110" y="1450" width="450" height="250" rx="16" fill="#ffffff" stroke="#d8d0c3" stroke-width="1.5"/>

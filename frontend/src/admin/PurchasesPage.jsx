@@ -8,7 +8,8 @@ import Loader from "../components/Loader";
 import Alert from "../components/Alert";
 import { formatCurrency, formatDate } from "../utils/format";
 
-const STATUS = ["ACTIVE", "PENDING_PAYMENT", "EXPIRED", "CANCELLED"].map((s) => ({ value: s, label: s.replace("_", " ").toLowerCase() }));
+const STATUS = ["ACTIVE", "PENDING_VERIFICATION", "MANUAL_REVIEW", "KYC_REJECTED", "PENDING_PAYMENT", "EXPIRED", "CANCELLED"]
+  .map((s) => ({ value: s, label: s.replaceAll("_", " ").toLowerCase() }));
 const CATEGORY = ["Health", "Life", "Motor", "Home", "Travel"].map((c) => ({ value: c, label: c }));
 
 const columns = [

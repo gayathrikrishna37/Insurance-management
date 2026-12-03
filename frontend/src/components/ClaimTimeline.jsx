@@ -1,19 +1,28 @@
 import Icon from "./Icon";
 import { formatCurrency, formatDateTime } from "../utils/format";
 
-// Visual progress of a claim: Submitted → Under review → Approved/Rejected → Settled
+const DECIDERS = { AI: " by the automatic AI check", ADMIN: " by our claims team" };
+
+// Visual progress of a claim: Submitted → Checked (AI) / Under review → Approved/Rejected → Settled
 export default function ClaimTimeline({ claim }) {
   const rejected = claim.status === "REJECTED";
+  const by = DECIDERS[claim.decided_by] || "";
+  const sentToTeam = claim.assessment?.recommendation === "MANUAL_REVIEW";
   const steps = [
     { label: "Submitted", date: claim.created_at, done: true },
-    { label: "Under review", date: claim.reviewed_at, done: Boolean(claim.reviewed_at) },
+    {
+      label: claim.assessment ? "Checked" : "Under review",
+      date: claim.reviewed_at,
+      done: Boolean(claim.reviewed_at),
+      note: sentToTeam ? "Sent to our claims team by the AI check" : null,
+    },
     rejected
-      ? { label: "Rejected", date: claim.decided_at, done: true, bad: true, note: claim.admin_remarks }
+      ? { label: "Rejected", date: claim.decided_at, done: true, bad: true, note: `Decided${by}` }
       : {
           label: "Approved",
           date: claim.decided_at,
           done: Boolean(claim.decided_at),
-          note: claim.approved_amount ? `${formatCurrency(claim.approved_amount)} approved` : null,
+          note: claim.approved_amount ? `${formatCurrency(claim.approved_amount)} approved${by}` : null,
         },
   ];
   if (!rejected) {

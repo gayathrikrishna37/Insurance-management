@@ -5,6 +5,7 @@ const ADMIN_LINKS = [
   { to: "/admin/clients", label: "Clients", icon: "users" },
   { to: "/admin/policies", label: "Policies", icon: "shield" },
   { to: "/admin/purchases", label: "Purchases", icon: "cart" },
+  { to: "/admin/verifications", label: "KYC Verification", icon: "check" },
   { to: "/admin/payments", label: "Payments", icon: "wallet" },
   { to: "/admin/claims", label: "Claims", icon: "gavel" },
   { to: "/admin/support", label: "Support", icon: "message" },

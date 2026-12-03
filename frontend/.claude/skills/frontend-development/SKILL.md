@@ -27,18 +27,28 @@ src/
 ├── plans/       # Shared by public site AND client portal: PlanCatalog, PlanDetails, ComparePlans,
 │                #   QuoteCalculator (live price), usePlanNavigation (right links + "Buy now" behaviour)
 ├── auth/        # AuthShell (split-screen frame), LoginPage, RegisterPage
-├── client/      # Client pages + client-only pieces: BuyWizardPage, PaymentForm, PayModal, usePayment,
+├── client/      # Client pages + client-only pieces: BuyWizardPage (steps: price → nominee → review → documents →
+│                #   pay → done), KycUpload (KYC document upload + AI check result; used by the wizard and by
+│                #   My Policies for "Upload documents" / retry after rejection), PaymentForm, PayModal, usePayment,
 │                #   CoverageCheckerPage ("Policy Help" AI chat, /client/policy-help: bubbles, follow-ups via
-│                #   history, answer first then policy cards; conversation kept in sessionStorage)
+│                #   history, answer first then policy cards; conversation kept in sessionStorage),
+│                #   ClaimsPage (My Claims + "Track" pop-up: add documents per kind, run the AI check) and
+│                #   ClaimForm (new claim: policy details, claim type, personal info, affected person, one upload
+│                #   box per document kind, earlier claims, then the AI check and its result)
 ├── admin/       # Admin pages + admin-only helpers: charts.jsx (Recharts), loadStats.js,
-│                #   KnowledgeBasePage (upload documents for Policy Help, /admin/knowledge)
+│                #   KnowledgeBasePage (upload documents for Policy Help, /admin/knowledge),
+│                #   VerificationsPage (KYC queue: what the AI read, each check, approve/reject override, /admin/verifications),
+│                #   ClaimsPage (claims desk: "Needs action" / "Decided by AI" tabs, AI assessment, client history,
+│                #   approve/reject and "Change this decision" override until settled)
 ├── components/  # Generic UI: PageHeader, HeroBanner, DataTable, StatusBadge, StatCard, Icon, Modal, Alert,
-│                #   Loader (skeleton), FormField, Tabs, StepIndicator, ClaimTimeline
+│                #   Loader (skeleton), FormField, Tabs, StepIndicator, ClaimTimeline, KycResult (KYC decision + checks),
+│                #   ClaimAssessment (AI claim result: who decided, reasons, checks, payout, sources, what the AI read)
 ├── layouts/     # AppLayout (sidebar + top bar), NotificationBell, UserMenu, ClientLayout, AdminLayout, PublicLayout
 ├── routes/      # AppRoutes (all URLs) + ProtectedRoute (role check, homeFor, landingFor)
 ├── services/    # api.js (Axios setup) + one file per backend service
 ├── context/     # AuthContext, ThemeContext (light/dark), ToastContext (pop-up messages)
-├── hooks/       # useAuth, useFetch, useToast, useTheme, useUnreadCount (polls every 15 s)
+├── hooks/       # useAuth, useFetch, useToast, useTheme, useUnreadCount (polls every 15 s),
+│                #   useElapsedSeconds (seconds counter while waiting for the AI)
 └── utils/       # format.js (money/dates), csv.js (Export CSV), pdf.js (certificate + receipt)
 ```
 
@@ -81,6 +91,11 @@ Rules:
   - `getErrorMessage(err)` turns backend errors (`detail`) into readable text
 - One service file per backend service: `userService`, `policyService`, `purchaseService`, `paymentService`,
   `claimService`, `notificationService`, `assistantService`. Each exports small async functions returning `response.data`.
+- KYC uploads (`uploadKycDocuments`) take ~2–15 s because the AI reads each file: show elapsed seconds too.
+  Purchase statuses before payment: `PENDING_VERIFICATION`, `MANUAL_REVIEW`, `KYC_REJECTED` (then `PENDING_PAYMENT`).
+- Claims: build the form from `getClaimTypes()` (types per plan category + the document kinds each needs); upload with
+  `uploadClaimDocuments(id, files, kind)` per box, then `assessClaim(id)` (~8–20 s, show elapsed seconds). Show the
+  result with `ClaimAssessment`. Never compute payouts or decisions in React: the server returns them.
 - Assistant calls can take 5–20 s: show a loading state with elapsed seconds, and treat HTTP 503
   (`isAssistantOffline(err)`) as "assistant offline" with a friendly message — never as a crash.
 - Policy Help's "File claim" opens `/client/claims?purchase_id=<id>&description=<text>`; `ClaimsPage` pre-fills the

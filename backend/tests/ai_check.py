@@ -18,7 +18,7 @@ from fastapi import HTTPException  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
-from app.services.assistant import llm  # noqa: E402
+from app.core import llm  # noqa: E402
 
 
 class TinyAnswer(BaseModel):

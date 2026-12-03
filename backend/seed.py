@@ -125,6 +125,10 @@ def buy(db, user, policy, days_back, age, status="ACTIVE", members=1, method=Non
     return p
 
 
+SEED_CLAIM_TYPES = {"Health": "hospitalisation", "Motor": "accident_damage", "Home": "fire",
+                    "Travel": "medical_emergency", "Life": "critical_illness"}
+
+
 def claim(db, user, purchase, days_back, amount, status, approved=None, remarks=None, description=None):
     created = days_ago(days_back, hour=15)
     c = Claim(
@@ -132,6 +136,9 @@ def claim(db, user, purchase, days_back, amount, status, approved=None, remarks=
         policy_number=purchase.policy_number, amount=amount, incident_date=(created - timedelta(days=3)).date(),
         description=description or "Hospitalised after a sudden illness; bills and discharge summary attached.",
         status=status, created_at=created, approved_amount=approved, admin_remarks=remarks,
+        claimant_name=user.full_name, claimant_phone=user.phone, affected_name=user.full_name, affected_relation="Self",
+        claim_type=SEED_CLAIM_TYPES.get(purchase.category, "other"),
+        decided_by="ADMIN" if status in ("APPROVED", "REJECTED", "SETTLED") else None,  # history from before the AI
     )
     if status in ("UNDER_REVIEW", "APPROVED", "REJECTED", "SETTLED"):
         c.reviewed_at = created + timedelta(days=1)

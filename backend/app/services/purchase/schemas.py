@@ -50,4 +50,55 @@ class PurchaseStats(BaseModel):
     pending_payment: int
     expired: int
     cancelled: int
+    manual_review: int  # purchases whose KYC documents wait for an admin
     by_category: list[CategoryCount]
+
+
+# ---------- KYC document verification ----------
+class KycCheckOut(BaseModel):
+    name: str
+    result: Literal["pass", "fail", "unsure"]
+    detail: str
+
+
+class PurchaseDocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    slot: str
+    filename: str
+    content_type: str
+    size_bytes: int
+    extracted: dict  # what the AI read (Aadhaar number masked)
+    checks: list[KycCheckOut]
+    uploaded_at: datetime
+
+
+class RequiredDocument(BaseModel):
+    slot: str
+    label: str
+
+
+class VerificationOut(BaseModel):
+    purchase_id: int
+    policy_number: str | None
+    policy_name: str
+    category: str
+    insured_age: int
+    members: int
+    purchase_status: str
+    client_name: str | None = None
+    required_documents: list[RequiredDocument]
+    # None until the first documents are uploaded
+    decision: Literal["APPROVED", "REJECTED", "MANUAL_REVIEW"] | None = None
+    reasons: list[str] = []
+    decided_by: Literal["AI", "ADMIN"] | None = None
+    admin_remarks: str | None = None
+    attempts: int = 0
+    decided_at: datetime | None = None
+    documents: list[PurchaseDocumentOut] = []
+
+
+class VerificationOverride(BaseModel):
+    decision: Literal["APPROVED", "REJECTED"]
+    remarks: str | None = Field(default=None, max_length=500)

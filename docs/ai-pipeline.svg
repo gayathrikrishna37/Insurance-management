@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1760" viewBox="0 0 1600 1760" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#5c544c"/></marker>
+<style>
+.title { font-family: Georgia, serif; font-size: 36px; font-weight: 700; fill: #ffffff; }
+.subtitle { font-size: 17px; fill: #d6cdbf; }
+.h2 { font-family: Georgia, serif; font-size: 23px; font-weight: 700; fill: #26221f; }
+.h3 { font-size: 16.5px; font-weight: 700; fill: #26221f; }
+.tag { font-size: 11.5px; font-weight: 700; letter-spacing: 1.3px; fill: #7d643c; }
+.txt { font-size: 14px; fill: #3d3833; }
+.txt2 { font-size: 13.5px; fill: #3d3833; }
+.small { font-size: 13px; fill: #6b645c; }
+.num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+.badge { font-size: 13.5px; font-weight: 700; fill: #ffffff; }
+.chipW { font-size: 13.5px; font-weight: 700; fill: #ffffff; }
+.chipW2 { font-size: 12.5px; fill: #ffffff; }
+.th { font-size: 13px; font-weight: 700; letter-spacing: 1px; fill: #7d643c; }
+.td { font-size: 14px; fill: #3d3833; }
+.tdb { font-size: 14px; font-weight: 700; fill: #26221f; }
+</style></defs>
+<rect width="1600" height="1760" fill="#f4f1ec"/>
+<rect width="1600" height="112" fill="#26221f"/><rect y="109" width="1600" height="3" fill="#a8895a"/>
+<text x="40" y="60" class="title">AI pipelines — what the AI does, and where RAG comes in</text>
+<text x="42" y="92" class="subtitle">Rule for every pipeline: the AI READS documents and JUDGES policy wording · Python CHECKS facts and DECIDES · an admin can override</text>
+<text x="40" y="145" class="tag">LEGEND</text>
+<rect x="120" y="130" width="22" height="20" rx="4" fill="#fbf3e3" stroke="#a8895a" stroke-width="2"/>
+<text x="150" y="145" class="small">AI step: gpt-4.1-mini reads / judges</text>
+<rect x="421.6" y="130" width="22" height="20" rx="4" fill="#e6eef7" stroke="#3f6e9e" stroke-width="2"/>
+<text x="451.6" y="145" class="small">RAG search: finds policy wording</text>
+<rect x="696.8" y="130" width="22" height="20" rx="4" fill="#ffffff" stroke="#26221f" stroke-width="2"/>
+<text x="726.8" y="145" class="small">Python rule: facts, no AI</text>
+<rect x="925.8" y="130" width="22" height="20" rx="4" fill="#e8f2e8" stroke="#4b7d4f" stroke-width="2"/>
+<text x="955.8" y="145" class="small">Admin: final say / override</text>
+<rect x="1168.0" y="130" width="22" height="20" rx="4" fill="#ffffff" stroke="#b9ab95" stroke-width="2"/>
+<text x="1198.0" y="145" class="small">Client action</text>
+<rect x="40" y="185" width="1520" height="190" rx="14" fill="#ffffff" stroke="#ddd5c8"/>
+<text x="64" y="221" class="h2">Step 0 — Indexing: building the library RAG searches (done once per document, before any question)</text>
+<text x="64" y="245" class="small">RAG = Retrieval-Augmented Generation: first FIND the relevant policy text, then let the AI answer using only that text (with citations).</text>
+<rect x="64" y="263" width="272" height="94" rx="10" fill="#e8f2e8" stroke="#4b7d4f" stroke-width="1.5"/>
+<text x="80" y="291" class="h3">Admin uploads</text>
+<text x="80" y="315" class="txt2">PDF / DOCX policy wording or guide</text>
+<text x="80" y="334" class="txt2">Knowledge Base page (≤ size limit)</text>
+<line x1="338" y1="310" x2="360" y2="310" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="364" y="263" width="272" height="94" rx="10" fill="#ffffff" stroke="#26221f" stroke-width="1.5"/>
+<text x="380" y="291" class="h3">Extract text</text>
+<text x="380" y="315" class="txt2">pypdf / python-docx (no OCR)</text>
+<text x="380" y="334" class="txt2">pages without text are skipped</text>
+<line x1="638" y1="310" x2="660" y2="310" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="664" y="263" width="272" height="94" rx="10" fill="#ffffff" stroke="#26221f" stroke-width="1.5"/>
+<text x="680" y="291" class="h3">Chunk</text>
+<text x="680" y="315" class="txt2">split at headings → paragraphs</text>
+<text x="680" y="334" class="txt2">~2000 chars, ~200 overlap</text>
+<line x1="938" y1="310" x2="960" y2="310" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="964" y="263" width="272" height="94" rx="10" fill="#e6eef7" stroke="#3f6e9e" stroke-width="1.5"/>
+<text x="980" y="291" class="h3">Embed</text>
+<text x="980" y="315" class="txt2">Ollama nomic-embed-text:</text>
+<text x="980" y="334" class="txt2">each chunk → 768 numbers</text>
+<line x1="1238" y1="310" x2="1260" y2="310" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1264" y="263" width="272" height="94" rx="10" fill="#f1ece3" stroke="#7d643c" stroke-width="1.5"/>
+<text x="1280" y="291" class="h3">Store</text>
+<text x="1280" y="315" class="txt2">knowledge_chunks (pgvector</text>
+<text x="1280" y="334" class="txt2">HNSW index + keyword tsv index)</text>
+<text x="40" y="430" class="h2">A · KYC check when buying</text>
+<text x="40" y="454" class="small">Purchase service · purchase/kyc.py</text>
+<rect x="40" y="468" width="490" height="30" rx="15" fill="#8a8178"/>
+<text x="285.0" y="488" class="badge" text-anchor="middle">NO RAG — the AI only reads the ID</text>
+<rect x="40" y="518" width="490" height="106" rx="10" fill="#ffffff" stroke="#ddd5c8"/>
+<rect x="40" y="518" width="7" height="106" rx="3" fill="#b9ab95"/>
+<circle cx="73" cy="558" r="13" fill="#b9ab95"/>
+<text x="73" y="563" class="num" text-anchor="middle">1</text>
+<text x="62" y="538" class="tag" fill="#7d643c" style="fill:#7d643c">CLIENT</text>
+<text x="96" y="564" class="h3">Upload ID proof (+ vehicle RC for Motor)</text>
+<text x="62" y="590" class="txt2">POST /api/purchases/{id}/documents</text>
+<text x="62" y="609" class="txt2">Purchase is PENDING_VERIFICATION</text>
+<line x1="285.0" y1="624" x2="285.0" y2="644" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="646" width="490" height="144" rx="10" fill="#fbf3e3" stroke="#ddd5c8"/>
+<rect x="40" y="646" width="7" height="144" rx="3" fill="#a8895a"/>
+<circle cx="73" cy="686" r="13" fill="#a8895a"/>
+<text x="73" y="691" class="num" text-anchor="middle">2</text>
+<text x="62" y="666" class="tag" fill="#7d643c" style="fill:#7d643c">AI · gpt-4.1-mini (Azure)</text>
+<text x="96" y="692" class="h3">AI READS the document</text>
+<text x="62" y="718" class="txt2">photo → sent as an image · PDF → its text (pypdf)</text>
+<text x="62" y="737" class="txt2">fills DocumentReading: type, name, DOB,</text>
+<text x="62" y="756" class="txt2">number, expiry, confidence — it does NOT decide</text>
+<text x="62" y="775" class="txt2">scanned PDF without text → &#x27;unreadable&#x27;</text>
+<line x1="285.0" y1="790" x2="285.0" y2="810" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="812" width="490" height="163" rx="10" fill="#ffffff" stroke="#ddd5c8"/>
+<rect x="40" y="812" width="7" height="163" rx="3" fill="#26221f"/>
+<circle cx="73" cy="852" r="13" fill="#26221f"/>
+<text x="73" y="857" class="num" text-anchor="middle">3</text>
+<text x="62" y="832" class="tag" fill="#26221f" style="fill:#26221f">PYTHON RULES (no AI)</text>
+<text x="96" y="858" class="h3">Python checks each fact</text>
+<text x="62" y="884" class="txt2">right document type for the box</text>
+<text x="62" y="903" class="txt2">name ≈ profile name</text>
+<text x="62" y="922" class="txt2">number format + Aadhaar checksum</text>
+<text x="62" y="941" class="txt2">not expired · age from DOB = age quoted</text>
+<text x="62" y="960" class="txt2">each check → pass / fail / unsure</text>
+<line x1="285.0" y1="975" x2="285.0" y2="995" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40.0" y="997" width="158.0" height="58" rx="9" fill="#b04a3c"/>
+<text x="119.0" y="1021" class="chipW" text-anchor="middle">any FAIL</text>
+<text x="119.0" y="1041" class="chipW2" text-anchor="middle">KYC_REJECTED</text>
+<rect x="206.0" y="997" width="158.0" height="58" rx="9" fill="#3f6e9e"/>
+<text x="285.0" y="1021" class="chipW" text-anchor="middle">any UNSURE</text>
+<text x="285.0" y="1041" class="chipW2" text-anchor="middle">MANUAL_REVIEW</text>
+<rect x="372.0" y="997" width="158.0" height="58" rx="9" fill="#4b7d4f"/>
+<text x="451.0" y="1021" class="chipW" text-anchor="middle">all PASS</text>
+<text x="451.0" y="1041" class="chipW2" text-anchor="middle">PENDING_PAYMENT</text>
+<line x1="285.0" y1="1055" x2="285.0" y2="1075" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="1077" width="490" height="106" rx="10" fill="#e8f2e8" stroke="#ddd5c8"/>
+<rect x="40" y="1077" width="7" height="106" rx="3" fill="#4b7d4f"/>
+<circle cx="73" cy="1117" r="13" fill="#4b7d4f"/>
+<text x="73" y="1122" class="num" text-anchor="middle">4</text>
+<text x="62" y="1097" class="tag" fill="#3d6b41" style="fill:#3d6b41">ADMIN</text>
+<text x="96" y="1123" class="h3">Admin can override until paid</text>
+<text x="62" y="1149" class="txt2">/admin/verifications · approve or reject</text>
+<text x="62" y="1168" class="txt2">AI offline → MANUAL_REVIEW (never auto-reject)</text>
+<text x="555" y="430" class="h2">B · Automatic claim check</text>
+<text x="555" y="454" class="small">Claim service · claim/assessment.py + service.assess</text>
+<rect x="555" y="468" width="490" height="30" rx="15" fill="#3f6e9e"/>
+<text x="800.0" y="488" class="badge" text-anchor="middle">RAG USED ONCE — for the coverage question</text>
+<rect x="555" y="518" width="490" height="106" rx="10" fill="#ffffff" stroke="#ddd5c8"/>
+<rect x="555" y="518" width="7" height="106" rx="3" fill="#b9ab95"/>
+<circle cx="588" cy="558" r="13" fill="#b9ab95"/>
+<text x="588" y="563" class="num" text-anchor="middle">1</text>
+<text x="577" y="538" class="tag" fill="#7d643c" style="fill:#7d643c">CLIENT</text>
+<text x="611" y="564" class="h3">File claim + upload documents</text>
+<text x="577" y="590" class="txt2">type, who, date, amount, description</text>
+<text x="577" y="609" class="txt2">one box per kind: bill · medical · report</text>
+<line x1="800.0" y1="624" x2="800.0" y2="644" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="555" y="646" width="490" height="125" rx="10" fill="#fbf3e3" stroke="#ddd5c8"/>
+<rect x="555" y="646" width="7" height="125" rx="3" fill="#a8895a"/>
+<circle cx="588" cy="686" r="13" fill="#a8895a"/>
+<text x="588" y="691" class="num" text-anchor="middle">2</text>
+<text x="577" y="666" class="tag" fill="#7d643c" style="fill:#7d643c">AI · gpt-4.1-mini (Azure)</text>
+<text x="611" y="692" class="h3">AI READS every document</text>
+<text x="577" y="718" class="txt2">fills ClaimDocReading: kind, person, date,</text>
+<text x="577" y="737" class="txt2">bill total, diagnosis/cause, looks edited?</text>
+<text x="577" y="756" class="txt2">saved on the document for the admin</text>
+<line x1="800.0" y1="771" x2="800.0" y2="791" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="555" y="793" width="490" height="144" rx="10" fill="#e6eef7" stroke="#ddd5c8"/>
+<rect x="555" y="793" width="7" height="144" rx="3" fill="#3f6e9e"/>
+<circle cx="588" cy="833" r="13" fill="#3f6e9e"/>
+<text x="588" y="838" class="num" text-anchor="middle">3</text>
+<text x="577" y="813" class="tag" fill="#2f5a85" style="fill:#2f5a85">RAG SEARCH · Ollama embeddings + pgvector</text>
+<text x="611" y="839" class="h3">COVERAGE: is this covered by the plan?</text>
+<text x="577" y="865" class="txt2">claim → situation text → search THIS plan&#x27;s</text>
+<text x="577" y="884" class="txt2">wording + general guides (vector + keyword, RRF)</text>
+<text x="577" y="903" class="txt2">→ AI judges: covered / not covered / unclear</text>
+<text x="577" y="922" class="txt2">→ Python: waiting period, dates on INCIDENT day</text>
+<line x1="800.0" y1="937" x2="800.0" y2="957" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="555" y="959" width="490" height="125" rx="10" fill="#ffffff" stroke="#ddd5c8"/>
+<rect x="555" y="959" width="7" height="125" rx="3" fill="#26221f"/>
+<circle cx="588" cy="999" r="13" fill="#26221f"/>
+<text x="588" y="1004" class="num" text-anchor="middle">4</text>
+<text x="577" y="979" class="tag" fill="#26221f" style="fill:#26221f">PYTHON RULES (no AI)</text>
+<text x="611" y="1005" class="h3">Python checks + payout</text>
+<text x="577" y="1031" class="txt2">same person · document dates · edited?</text>
+<text x="577" y="1050" class="txt2">duplicate · frequency · ₹1,00,000 auto limit</text>
+<text x="577" y="1069" class="txt2">payout = min(claimed, bill total, cover left)</text>
+<line x1="800.0" y1="1084" x2="800.0" y2="1104" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="555.0" y="1106" width="158.0" height="58" rx="9" fill="#b04a3c"/>
+<text x="634.0" y="1130" class="chipW" text-anchor="middle">any FAIL (fact)</text>
+<text x="634.0" y="1150" class="chipW2" text-anchor="middle">REJECTED</text>
+<rect x="721.0" y="1106" width="158.0" height="58" rx="9" fill="#3f6e9e"/>
+<text x="800.0" y="1130" class="chipW" text-anchor="middle">any UNSURE</text>
+<text x="800.0" y="1150" class="chipW2" text-anchor="middle">UNDER_REVIEW</text>
+<rect x="887.0" y="1106" width="158.0" height="58" rx="9" fill="#4b7d4f"/>
+<text x="966.0" y="1130" class="chipW" text-anchor="middle">all PASS</text>
+<text x="966.0" y="1150" class="chipW2" text-anchor="middle">APPROVED by AI</text>
+<line x1="800.0" y1="1164" x2="800.0" y2="1184" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="555" y="1186" width="490" height="106" rx="10" fill="#e8f2e8" stroke="#ddd5c8"/>
+<rect x="555" y="1186" width="7" height="106" rx="3" fill="#4b7d4f"/>
+<circle cx="588" cy="1226" r="13" fill="#4b7d4f"/>
+<text x="588" y="1231" class="num" text-anchor="middle">5</text>
+<text x="577" y="1206" class="tag" fill="#3d6b41" style="fill:#3d6b41">ADMIN</text>
+<text x="611" y="1232" class="h3">Admin decides / overrides until SETTLED</text>
+<text x="577" y="1258" class="txt2">/admin/claims shows checks, wording, readings</text>
+<text x="577" y="1277" class="txt2">AI offline → UNDER_REVIEW (never auto-reject)</text>
+<text x="1070" y="430" class="h2">C · Policy Help chat</text>
+<text x="1070" y="454" class="small">Assistant service · assistant/service.py</text>
+<rect x="1070" y="468" width="490" height="30" rx="15" fill="#a8895a"/>
+<text x="1315.0" y="488" class="badge" text-anchor="middle">FULL RAG — search, decide, explain</text>
+<rect x="1070" y="518" width="490" height="106" rx="10" fill="#ffffff" stroke="#ddd5c8"/>
+<rect x="1070" y="518" width="7" height="106" rx="3" fill="#b9ab95"/>
+<circle cx="1103" cy="558" r="13" fill="#b9ab95"/>
+<text x="1103" y="563" class="num" text-anchor="middle">0</text>
+<text x="1092" y="538" class="tag" fill="#7d643c" style="fill:#7d643c">CLIENT</text>
+<text x="1126" y="564" class="h3">Client asks a question</text>
+<text x="1092" y="590" class="txt2">&quot;My mother has dengue, am I covered?&quot;</text>
+<text x="1092" y="609" class="txt2">+ up to 6 earlier messages</text>
+<line x1="1315.0" y1="624" x2="1315.0" y2="644" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1070" y="646" width="490" height="87" rx="10" fill="#fbf3e3" stroke="#ddd5c8"/>
+<rect x="1070" y="646" width="7" height="87" rx="3" fill="#a8895a"/>
+<circle cx="1103" cy="686" r="13" fill="#a8895a"/>
+<text x="1103" y="691" class="num" text-anchor="middle">1</text>
+<text x="1092" y="666" class="tag" fill="#7d643c" style="fill:#7d643c">AI · gpt-4.1-mini (Azure)</text>
+<text x="1126" y="692" class="h3">Rewrite (only for follow-ups)</text>
+<text x="1092" y="718" class="txt2">&quot;what about my car?&quot; → full question</text>
+<line x1="1315.0" y1="733" x2="1315.0" y2="753" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1070" y="755" width="490" height="144" rx="10" fill="#e6eef7" stroke="#ddd5c8"/>
+<rect x="1070" y="755" width="7" height="144" rx="3" fill="#3f6e9e"/>
+<circle cx="1103" cy="795" r="13" fill="#3f6e9e"/>
+<text x="1103" y="800" class="num" text-anchor="middle">2</text>
+<text x="1092" y="775" class="tag" fill="#2f5a85" style="fill:#2f5a85">RAG SEARCH · Ollama embeddings + pgvector</text>
+<text x="1126" y="801" class="h3">Retrieve: find the wording</text>
+<text x="1092" y="827" class="txt2">question → 768 numbers (Ollama)</text>
+<text x="1092" y="846" class="txt2">vector top 20 + keyword top 20 → RRF merge</text>
+<text x="1092" y="865" class="txt2">client&#x27;s ACTIVE plans only: 3 chunks each</text>
+<text x="1092" y="884" class="txt2">+ 4 general chunks, numbered [1]..[n]</text>
+<line x1="1315.0" y1="899" x2="1315.0" y2="919" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1070" y="921" width="490" height="106" rx="10" fill="#fbf3e3" stroke="#ddd5c8"/>
+<rect x="1070" y="921" width="7" height="106" rx="3" fill="#a8895a"/>
+<circle cx="1103" cy="961" r="13" fill="#a8895a"/>
+<text x="1103" y="966" class="num" text-anchor="middle">3</text>
+<text x="1092" y="941" class="tag" fill="#7d643c" style="fill:#7d643c">AI · gpt-4.1-mini (Azure)</text>
+<text x="1126" y="967" class="h3">Decide: one verdict per policy</text>
+<text x="1092" y="993" class="txt2">covered / not covered / unclear + reason</text>
+<text x="1092" y="1012" class="txt2">cites chunk numbers only</text>
+<line x1="1315.0" y1="1027" x2="1315.0" y2="1047" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1070" y="1049" width="490" height="106" rx="10" fill="#ffffff" stroke="#ddd5c8"/>
+<rect x="1070" y="1049" width="7" height="106" rx="3" fill="#26221f"/>
+<circle cx="1103" cy="1089" r="13" fill="#26221f"/>
+<text x="1103" y="1094" class="num" text-anchor="middle">4</text>
+<text x="1092" y="1069" class="tag" fill="#26221f" style="fill:#26221f">PYTHON RULES (no AI)</text>
+<text x="1126" y="1095" class="h3">Hard rules (Python wins)</text>
+<text x="1092" y="1121" class="txt2">expired · waiting period · person not insured</text>
+<text x="1092" y="1140" class="txt2">→ downgrade to not covered</text>
+<line x1="1315.0" y1="1155" x2="1315.0" y2="1175" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1070" y="1177" width="490" height="106" rx="10" fill="#fbf3e3" stroke="#ddd5c8"/>
+<rect x="1070" y="1177" width="7" height="106" rx="3" fill="#a8895a"/>
+<circle cx="1103" cy="1217" r="13" fill="#a8895a"/>
+<text x="1103" y="1222" class="num" text-anchor="middle">5</text>
+<text x="1092" y="1197" class="tag" fill="#7d643c" style="fill:#7d643c">AI · gpt-4.1-mini (Azure)</text>
+<text x="1126" y="1223" class="h3">Explain: friendly answer</text>
+<text x="1092" y="1249" class="txt2">written from the FINAL verdicts</text>
+<text x="1092" y="1268" class="txt2">+ key points, next steps, sources</text>
+<line x1="1315.0" y1="1283" x2="1315.0" y2="1303" stroke="#5c544c" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1070" y="1305" width="490" height="106" rx="10" fill="#ffffff" stroke="#ddd5c8"/>
+<rect x="1070" y="1305" width="7" height="106" rx="3" fill="#26221f"/>
+<circle cx="1103" cy="1345" r="13" fill="#26221f"/>
+<text x="1103" y="1350" class="num" text-anchor="middle">6</text>
+<text x="1092" y="1325" class="tag" fill="#26221f" style="fill:#26221f">PYTHON RULES (no AI)</text>
+<text x="1126" y="1351" class="h3">Guard + citations</text>
+<text x="1092" y="1377" class="txt2">no &quot;Yes&quot; if nothing is covered</text>
+<text x="1092" y="1396" class="txt2">sources mapped by Python (cannot be invented)</text>
+<line x1="547" y1="410" x2="547" y2="1411" stroke="#ddd5c8" stroke-width="1.5" stroke-dasharray="6 6"/>
+<line x1="1062" y1="410" x2="1062" y2="1411" stroke="#ddd5c8" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="800.0" y="1439" class="small" text-anchor="middle">B step 3 calls the same search + decide + hard rules as C (assistant_service.assess_claim_coverage), without the explain step</text>
+<rect x="40" y="1481" width="1520" height="239" rx="14" fill="#ffffff" stroke="#ddd5c8"/>
+<text x="64" y="1519" class="h2">Where does each model come in?</text>
+<text x="64" y="1555" class="th">PIPELINE</text>
+<text x="330" y="1555" class="th">AI READS DOCUMENTS?</text>
+<text x="640" y="1555" class="th">RAG (SEARCH POLICY TEXT)?</text>
+<text x="960" y="1555" class="th">WHO DECIDES?</text>
+<text x="1260" y="1555" class="th">IF AI IS OFFLINE</text>
+<line x1="64" y1="1567" x2="1536" y2="1567" stroke="#e6e0d6" stroke-width="1.5"/>
+<text x="64" y="1595" class="tdb">A · KYC (buying)</text>
+<text x="330" y="1595" class="td">Yes — ID / RC</text>
+<text x="640" y="1595" class="td">No</text>
+<text x="960" y="1595" class="td">Python (admin overrides)</text>
+<text x="1260" y="1595" class="td">→ admin review</text>
+<text x="64" y="1629" class="tdb">B · Claim check</text>
+<text x="330" y="1629" class="td">Yes — bills, reports</text>
+<text x="640" y="1629" class="td">Yes — coverage step</text>
+<text x="960" y="1629" class="td">Python (admin overrides)</text>
+<text x="1260" y="1629" class="td">→ admin review</text>
+<text x="64" y="1663" class="tdb">C · Policy Help chat</text>
+<text x="330" y="1663" class="td">No</text>
+<text x="640" y="1663" class="td">Yes — every answer</text>
+<text x="960" y="1663" class="td">AI + Python hard rules</text>
+<text x="1260" y="1663" class="td">HTTP 503, rest of app works</text>
+<text x="64" y="1703" class="small">gpt-4.1-mini (Azure) = reading + judging + writing · nomic-embed-text (Ollama, local) = turning text into numbers for search only · app/core/llm.py is the ONLY file that calls either model.</text>
+</svg>

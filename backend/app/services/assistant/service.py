@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import engine
 from app.core.security import CurrentUser
-from app.services.assistant import ingestion, llm
+from app.core import llm
+from app.services.assistant import ingestion
 from app.services.assistant.models import AssistantBase, KnowledgeChunk, KnowledgeDocument, WaitingRule
 from app.services.assistant.schemas import (Citation, CoverageCheckOut, DocumentOut, LLMChatAnswer,
                                             LLMPolicyVerdict, LLMStandaloneQuestion, LLMVerdicts, PolicyAnswer,
@@ -284,6 +285,7 @@ UNCLEAR_REASON = ("The policy documents do not clearly answer this for this poli
 SKIPPED_REASON = "This policy does not seem to relate to your question."
 NO_DOCUMENTS_ANSWER = ("I couldn't find anything about this in your policy documents, so I can't say whether it is "
                        "covered. Please raise a Help & Support ticket and our team will check it for you.")
+PERSON_NOT_INSURED = "The person affected does not appear to be insured under this policy."
 VERDICT_ORDER = {"likely_covered": 0, "unclear": 1, "not_covered": 2}
 VERDICT_WORDS = {"likely_covered": "likely covered", "not_covered": "not covered", "unclear": "unclear"}
 
@@ -460,7 +462,7 @@ def _hard_rule_reason(purchase, result: LLMPolicyVerdict | None, rules: dict[str
     if result.verdict == "not_covered":
         return None
     if result.person_covered == "no":
-        return "The person affected does not appear to be insured under this policy."
+        return PERSON_NOT_INSURED
     return None
 
 
@@ -528,6 +530,36 @@ def _fallback_answer(answers: list[PolicyAnswer], hits: list[SearchHit]) -> str:
         return NO_DOCUMENTS_ANSWER
     relevant = [a for a in answers if a.relevant] or answers
     return " ".join(f"{a.policy_name} ({a.policy_number}): {VERDICT_WORDS[a.verdict]}. {a.reason}" for a in relevant)
+
+
+def assess_claim_coverage(db: Session, user_id: int, purchase_id: int, situation: str, on_date: date) -> dict:
+    """Used by the Claim service: is this ONE policy likely to cover the claim situation?
+    Same search + decide step + hard rules as the chat, but the dates are judged on the INCIDENT date and there is
+    no "explain" step (faster). Raises HTTP 503 if the assistant / AI is unavailable.
+    Returns {verdict, reason, by_fact_rule, relevant, sources}; by_fact_rule is True when Python's date rules (policy expired,
+    waiting period) produced "not_covered" — a checkable fact, not the model's opinion."""
+    ensure_available()
+    purchase = purchase_service.get_owned_purchase(db, purchase_id, user_id)  # "call" to Purchase Service
+    plan_names = _plan_names(db)
+    rules = {r.rule_name: r for r in list_waiting_rules(db, purchase.policy_id)}
+    hits = _retrieve(db, situation, [purchase.policy_id])
+    verdicts: list[LLMPolicyVerdict] = []
+    if hits:
+        try:
+            prompt = _decide_prompt(situation, [purchase], {purchase.policy_id: rules}, hits, plan_names)
+            verdicts = llm.chat_json(DECIDE_PROMPT, prompt, LLMVerdicts).results
+        except llm.LLMOutputError:
+            log.warning("Claim coverage: decide step invalid twice - 'unclear'")
+    result = next((v for v in verdicts if v.purchase_id == purchase.id), None)
+    fact_reason = _hard_rule_reason(purchase, result, rules, on_date)
+    answer = apply_hard_rules(verdicts, [purchase], {purchase.policy_id: rules}, hits, on_date)[0]
+    return {
+        "verdict": answer.verdict,
+        "reason": answer.reason,
+        "by_fact_rule": fact_reason is not None and fact_reason != PERSON_NOT_INSURED,
+        "relevant": answer.relevant,
+        "sources": [f"{c.document} · {c.section} · page {c.page}" for c in answer.citations],
+    }
 
 
 def check_coverage(db: Session, user: CurrentUser, situation: str, history=()) -> CoverageCheckOut:
