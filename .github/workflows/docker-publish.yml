@@ -1,0 +1,77 @@
+# CI/CD pipeline (GitHub Actions): build the 9 Docker images, check that they start, push them to Docker Hub.
+#
+# Runs on GitHub's computers, not on your laptop. Before it can push, add two repository secrets on GitHub
+# (Settings -> Secrets and variables -> Actions -> New repository secret):
+#   DOCKERHUB_USERNAME = your Docker Hub username (gayathri37)
+#   DOCKERHUB_TOKEN    = a Docker Hub personal access token with Read & Write permission
+# Watch the runs in the repository's "Actions" tab.
+
+name: Build and push Docker images
+
+on:
+  push:
+    branches: [main]        # every push to main -> build, test, PUSH
+  pull_request:
+    branches: [main]        # pull requests -> build and test only (no push)
+  workflow_dispatch:        # adds a "Run workflow" button on GitHub
+
+env:
+  # docker-compose.yml uses this to name the images gayathri37/insurance-...
+  DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+
+jobs:
+  build-test-push:
+    runs-on: ubuntu-latest  # a fresh Linux machine from GitHub, with Docker installed
+
+    steps:
+      # 1. Download the repository's code onto the GitHub machine
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      # 2. Version number for this run: 1.0.1, 1.0.2, 1.0.3 ... (one per pipeline run)
+      - name: Choose the image tag
+        run: echo "TAG=1.0.${{ github.run_number }}" >> $GITHUB_ENV
+
+      # 3. Build all 9 images from the 9 Dockerfiles (same command you run by hand)
+      - name: Build the images
+        run: docker compose build
+
+      # 4. CI: start all 10 containers and wait until the health checks pass
+      #    (no backend/.env here, so the AI features are off; the app still starts)
+      - name: Start the containers
+        run: docker compose up -d --wait
+
+      # 5. CI: the gateway, the website and each of the 7 services must answer
+      - name: Check the app answers
+        run: |
+          curl --fail http://localhost:8000/api/health
+          curl --fail http://localhost:3000/
+          for port in 8001 8002 8003 8004 8005 8006 8007; do
+            curl --fail http://localhost:$port/api/health
+          done
+
+      # If anything above failed, print the logs so you can see why
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail 50
+
+      # 6. CD: log in to Docker Hub (skipped for pull requests)
+      - name: Log in to Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # 7. CD: push with the version tag (1.0.N) and also as "latest"
+      - name: Push the images
+        if: github.event_name != 'pull_request'
+        run: |
+          docker compose push
+          TAG=latest docker compose build
+          TAG=latest docker compose push
+
+      # Tidy up the GitHub machine (always runs)
+      - name: Stop the containers
+        if: always()
+        run: docker compose down -v
