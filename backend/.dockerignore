@@ -1,0 +1,16 @@
+# Files Docker must NOT copy into an image (images get pushed to Docker Hub, which is public).
+# Secrets: real settings are passed in by docker-compose.yml when the container starts.
+.env
+.env.*
+!.env.example
+# Local Python environment and caches (the image installs its own libraries)
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+# Uploaded files are private user data; containers keep them in a Docker volume instead
+uploads/
+# Tests run from your laptop against the containers, they are not part of the services
+tests/

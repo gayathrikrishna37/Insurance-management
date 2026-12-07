@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "uploads"
     MAX_UPLOAD_MB: int = 5
 
+    # Which services this process serves, comma separated (e.g. "user" or "claim,payment").
+    # Empty = all seven (normal local development). Each Docker container sets one name.
+    SERVICES: str = ""
+
     # Frontend address allowed to call the API (CORS)
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 

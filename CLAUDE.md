@@ -37,7 +37,8 @@ step texts in that script when an AI pipeline changes.**
 - **Claims are assessed automatically**: the AI decides basic claims, complex ones go to an admin, who can override any
   decision until the claim is settled (see "Claim assessment rules" below).
 - **Public website** (home, plans, compare) is visible without login; buying requires a client login.
-- Docker / production deployment is **out of scope for now**.
+- **Docker (Option A, built 2026-12-07):** every service runs in its own container (`docker-compose.yml`, see
+  "Docker" below). Cloud/production deployment is still **out of scope**.
 
 ## Technology stack
 
@@ -55,10 +56,12 @@ step texts in that script when an AI pipeline changes.**
 InsuranceProj/
 ├── CLAUDE.md                  # This file
 ├── README.md                  # How to run the project
+├── docker-compose.yml         # Runs postgres + 7 service containers + gateway + frontend (see "Docker")
+├── gateway/                   # Dockerfile + nginx.conf: API gateway, forwards /api/<service>/ to its container
 ├── docs/                      # architecture.svg/.png + ai-pipeline.svg/.png (made by make_ai_diagram.py)
 ├── database/                  # Local demo PostgreSQL data (git-ignored, not code)
 ├── backend/
-│   ├── requirements.txt, .env.example
+│   ├── requirements.txt, .env.example, .dockerignore (keeps .env, .venv, uploads, tests out of images)
 │   ├── seed.py                # Demo data (6 months of history) + waiting rules. --reset wipes and reloads
 │   ├── uploads/               # claims/, kyc/ and knowledge/ files (git-ignored, never served publicly)
 │   ├── sample_docs/           # Demo knowledge base: plans/ (DOCX wordings), guides/ (DOCX + PDF), manifest.json
@@ -71,10 +74,12 @@ InsuranceProj/
 │   │                          #   alice_bob_* motor files dated TODAY, for a self-registered "Alice Bob" account)
 │   ├── tests/smoke_test.py    # End-to-end API test (100 checks) against the running server
 │   ├── tests/ai_check.py      # Checks Ollama embeddings + Azure chat model are reachable
+│   ├── tests/privacy_test.py  # Checks the input guardrail (ID-number masking); no server needed
 │   └── app/
 │       ├── main.py            # Creates the app, registers the seven routers, guarded assistant storage setup
 │       ├── core/              # config.py, database.py, security.py, dates.py, documents.py (upload type check +
-│       │                      #   PDF text), llm.py (the ONLY file calling AI models)
+│       │                      #   PDF text), llm.py (the ONLY file calling AI models),
+│       │                      #   privacy.py (input guardrail: masks Aadhaar/PAN/card/mobile numbers)
 │       └── services/
 │           ├── user/          # register, login (issues JWT), profile, password change, manage clients
 │           ├── policy/        # plan catalogue (covered/exclusions/ages), public endpoints, premium quote calculator
@@ -87,7 +92,7 @@ InsuranceProj/
 │           └── assistant/     # "Policy Help" RAG: knowledge documents, hybrid search, coverage check
 │                              #   (+ ingestion.py = extract + chunk)
 └── frontend/
-    ├── package.json, vite.config.js, index.html, .env.example
+    ├── package.json, vite.config.js, index.html, .env.example, Dockerfile + nginx.conf + .dockerignore
     ├── .claude/skills/frontend-development/SKILL.md
     └── src/  public/ plans/ auth/ client/ admin/ components/ layouts/ routes/ services/ context/ hooks/ utils/ assets/
 ```
@@ -95,7 +100,8 @@ InsuranceProj/
 ## Backend service rules (keep services extractable)
 
 Each service folder has the same four files:
-`models.py` (tables) · `schemas.py` (request/response shapes) · `service.py` (business logic) · `router.py` (URLs).
+`models.py` (tables) · `schemas.py` (request/response shapes) · `service.py` (business logic) · `router.py` (URLs)
+— plus a `Dockerfile` (see "Docker").
 
 1. A service reads/writes **only its own tables** (its own `models.py`).
 2. To use another service's data, call that service's **`service.py` functions** — never import another
@@ -113,7 +119,11 @@ Each service folder has the same four files:
 
 ## Assistant service rules ("Policy Help" RAG chatbot)
 
-- **Flow (chat):** message (+ up to 6 earlier messages) → the client's ACTIVE policies
+- **Input guardrail:** before any AI call, `app/core/privacy.mask_personal_numbers` masks Aadhaar, PAN, card and
+  mobile numbers (last 4 characters kept) in the chat message, the chat history and the claim situation text
+  (`_hide_personal_numbers` in `assistant/service.py`). Only the count is logged, never the numbers.
+  Test: `python tests/privacy_test.py`.
+- **Flow (chat):** message (+ up to 6 earlier messages) → mask personal numbers → the client's ACTIVE policies
   (`purchase_service.list_active_for_user`) → **step 0 rewrite** (only with history: the latest message becomes a
   standalone question) → hybrid search per plan (3 chunks each) + "all plans" documents (4 chunks), numbered [1]..[n]
   → **step 1 decide** (`DECIDE_PROMPT` → one verdict per purchase; reasoning fields before `verdict`) →
@@ -211,6 +221,26 @@ the final decision; an admin can override any decision (AI's or admin's) until t
   remaining_cover, payout, coverage verdict/reason/sources). The activity log records the outcome only, never
   medical details. Demo: `scripts/make_claim_samples.py` (incident date = 5 days before today).
 
+## Docker (Option A: one container per service, shared code + database)
+
+Agreed with the developer on 2026-12-07 (assignment: a Dockerfile/image per microservice, push to Docker Hub,
+run in containers, docker compose for the whole app). **Option B (true microservices: each image holds only its own
+service, the 16 in-process `service.py` calls between services become REST calls) is the planned next step, one
+service at a time, starting with notification.** Do not start it without the developer's OK.
+- Every service image holds the whole backend; `ENV SERVICES=<name>` in its Dockerfile makes `app/main.py` include
+  only that router (`SERVICES` empty = all seven, used by local `uvicorn`). Cross-service calls still run in-process
+  against the shared database. Build context = `backend/`; only the user image also copies `seed.py`, `scripts/`,
+  `sample_docs/` (seed with `docker compose exec user-service python seed.py`).
+- `user-service` starts first (creates the tables); the other six wait for it to be healthy, so `create_all` never
+  races. Every container still runs `init_storage()` (the assistant's ready flag is per process).
+- **Adding a service or a top-level URL prefix** = new Dockerfile + compose entry + a `location` in `gateway/nginx.conf`.
+- Ports: frontend 3000 (nginx, proxies `/api/` to the gateway; built with `VITE_API_URL=/api`), gateway 8000,
+  services 8001–8007 (`/docs` each), Docker postgres 5434 (volume `pgdata`; local demo DB stays on 5433), shared
+  volume `uploads`. Containers reach Ollama at `host.docker.internal:11434`.
+- Secrets come from `backend/.env` via `env_file` at container start; compose overrides `DATABASE_URL` and
+  `OLLAMA_URL`. **Never COPY `.env` into an image** — the images are pushed to public Docker Hub.
+- Image names: `${DOCKERHUB_USER}/insurance-<name>:${TAG:-1.0}`. The developer runs `docker login` themselves.
+
 ## Not built yet (do not build without the developer's OK)
 
 - Health declaration step for health plans (was in the original KYC plan, not built).
@@ -240,7 +270,7 @@ Demo logins: `admin@insurance.com / admin123`, `client@demo.com / client123`.
 
 ## Do not
 
-- Add new frameworks/libraries, Docker, or deployment config without asking (e.g. no LangChain/LlamaIndex, no OCR).
+- Add new frameworks/libraries, new containers, or cloud deployment config without asking (e.g. no LangChain/LlamaIndex, no OCR).
 - Print or log the Azure API key, or send the client's situation text anywhere except the configured models.
 - Put business logic in React components or FastAPI route functions.
 - Commit `.env` files, `database/`, `node_modules/` or `.venv/`.

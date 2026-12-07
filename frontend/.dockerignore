@@ -1,0 +1,10 @@
+# Files Docker must NOT copy into the frontend image.
+# node_modules is reinstalled inside the image (npm ci); dist is rebuilt there too
+node_modules/
+dist/
+# .env holds VITE_API_URL=http://localhost:8000/api for "npm run dev"; the image uses /api instead
+.env
+.env.*
+!.env.example
+# Claude Code settings are not part of the app
+.claude/

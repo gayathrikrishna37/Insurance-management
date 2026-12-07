@@ -181,7 +181,7 @@ end2 = column(xs[1], cy0, cw, "B · Automatic claim check", "Claim service · cl
                    ["fills ClaimDocReading: kind, person, date,", "bill total, diagnosis/cause, looks edited?",
                     "saved on the document for the admin"], 2),
                   ("rag", "COVERAGE: is this covered by the plan?",
-                   ["claim → situation text → search THIS plan's", "wording + general guides (vector + keyword, RRF)",
+                   ["claim → situation text (ID numbers masked) →", "search THIS plan's", "wording + general guides (vector + keyword, RRF)",
                     "→ AI judges: covered / not covered / unclear", "→ Python: waiting period, dates on INCIDENT day"], 3),
                   ("py", "Python checks + payout",
                    ["same person · document dates · edited?", "duplicate · frequency · ₹1,00,000 auto limit",
@@ -195,7 +195,8 @@ end2 = column(xs[1], cy0, cw, "B · Automatic claim check", "Claim service · cl
 end3 = column(xs[2], cy0, cw, "C · Policy Help chat", "Assistant service · assistant/service.py",
               "FULL RAG — search, decide, explain", "#a8895a", [
                   ("client", "Client asks a question",
-                   ["\"My mother has dengue, am I covered?\"", "+ up to 6 earlier messages"], 0),
+                   ["\"My mother has dengue, am I covered?\"", "+ up to 6 earlier messages",
+                    "Python masks Aadhaar/PAN/card/mobile first"], 0),
                   ("ai", "Rewrite (only for follow-ups)",
                    ["\"what about my car?\" → full question"], 1),
                   ("rag", "Retrieve: find the wording",

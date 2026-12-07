@@ -1,5 +1,6 @@
 """Entry point: one FastAPI app that hosts the seven business services.
-Run with:  uvicorn app.main:app --reload --port 8000   (from the backend folder)"""
+Run with:  uvicorn app.main:app --reload --port 8000   (from the backend folder)
+In Docker, the SERVICES setting switches on only one service per container (see docker-compose.yml)."""
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -36,11 +37,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for router in (user_router, policy_router, purchase_router, payment_router, claim_router, notification_router,
-               assistant_router):
-    app.include_router(router)
+ROUTERS = {
+    "user": user_router, "policy": policy_router, "purchase": purchase_router, "payment": payment_router,
+    "claim": claim_router, "notification": notification_router, "assistant": assistant_router,
+}
+# SERVICES picks which URLs this process answers. In Docker every container runs ONE service
+# (SERVICES=user, SERVICES=claim, ...); locally it is empty, so all seven are switched on.
+ENABLED = [name.strip() for name in settings.SERVICES.split(",") if name.strip()] or list(ROUTERS)
+unknown = [name for name in ENABLED if name not in ROUTERS]
+if unknown:
+    raise RuntimeError(f"Unknown service name(s) in SERVICES: {unknown}. Choose from {list(ROUTERS)}")
+for name in ENABLED:
+    app.include_router(ROUTERS[name])
 
 
 @app.get("/api/health", tags=["Health"])
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "services": ENABLED}

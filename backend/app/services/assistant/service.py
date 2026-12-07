@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.database import engine
 from app.core.security import CurrentUser
 from app.core import llm
+from app.core.privacy import mask_personal_numbers
 from app.services.assistant import ingestion
 from app.services.assistant.models import AssistantBase, KnowledgeChunk, KnowledgeDocument, WaitingRule
 from app.services.assistant.schemas import (Citation, CoverageCheckOut, DocumentOut, LLMChatAnswer,
@@ -532,6 +533,20 @@ def _fallback_answer(answers: list[PolicyAnswer], hits: list[SearchHit]) -> str:
     return " ".join(f"{a.policy_name} ({a.policy_number}): {VERDICT_WORDS[a.verdict]}. {a.reason}" for a in relevant)
 
 
+def _hide_personal_numbers(situation: str, history=()) -> tuple[str, list]:
+    """Input guardrail: mask Aadhaar / PAN / card / mobile numbers in the client's text (latest message and earlier
+    chat turns) before anything is sent to the AI. Only the count is logged, never the numbers."""
+    situation, count = mask_personal_numbers(situation)
+    masked_history = []
+    for turn in history:
+        content, found = mask_personal_numbers(turn.content)
+        count += found
+        masked_history.append(turn.model_copy(update={"content": content}) if found else turn)
+    if count:
+        log.info("Input guardrail: masked %d personal number(s) before calling the AI", count)
+    return situation, masked_history
+
+
 def assess_claim_coverage(db: Session, user_id: int, purchase_id: int, situation: str, on_date: date) -> dict:
     """Used by the Claim service: is this ONE policy likely to cover the claim situation?
     Same search + decide step + hard rules as the chat, but the dates are judged on the INCIDENT date and there is
@@ -539,6 +554,7 @@ def assess_claim_coverage(db: Session, user_id: int, purchase_id: int, situation
     Returns {verdict, reason, by_fact_rule, relevant, sources}; by_fact_rule is True when Python's date rules (policy expired,
     waiting period) produced "not_covered" — a checkable fact, not the model's opinion."""
     ensure_available()
+    situation, _ = _hide_personal_numbers(situation)  # input guardrail
     purchase = purchase_service.get_owned_purchase(db, purchase_id, user_id)  # "call" to Purchase Service
     plan_names = _plan_names(db)
     rules = {r.rule_name: r for r in list_waiting_rules(db, purchase.policy_id)}
@@ -569,6 +585,7 @@ def check_coverage(db: Session, user: CurrentUser, situation: str, history=()) -
         return CoverageCheckOut(answer=NO_POLICIES, key_points=[], next_steps=[], sources=[], results=[],
                                 message=NO_POLICIES, disclaimer=DISCLAIMER)
 
+    situation, history = _hide_personal_numbers(situation, history)  # input guardrail, before any AI call
     today = date.today()
     plan_names = _plan_names(db)
     rules_by_plan = {p.policy_id: {r.rule_name: r for r in list_waiting_rules(db, p.policy_id)} for p in purchases}

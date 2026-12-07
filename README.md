@@ -102,6 +102,50 @@ cd frontend
 npm run dev
 ```
 
+## Run everything in Docker (one container per service)
+
+Needs Docker Desktop. Each of the seven services has its own Dockerfile (`backend\app\services\<name>\Dockerfile`),
+plus `gateway\Dockerfile` (nginx, forwards `/api/<service>/...` to the right container) and `frontend\Dockerfile`
+(builds the React app and serves it with nginx). `docker-compose.yml` starts all of them together.
+
+| Container | Image | Address on your laptop |
+|-----------|-------|------------------------|
+| frontend | `insurance-frontend` | http://localhost:3000 (open the app here) |
+| gateway | `insurance-gateway` | http://localhost:8000/api (same API address as before) |
+| user / policy / purchase / payment / claim / notification / assistant | `insurance-<name>-service` | http://localhost:8001/docs … 8007/docs (each service's own API docs) |
+| postgres | `pgvector/pgvector:pg16` (official) | localhost:5434 (separate from the local demo DB on 5433) |
+
+All seven service images contain the same backend code; the `SERVICES` setting in each Dockerfile switches on only that
+service's URLs (see `backend\app\main.py`). They share one database and one `uploads` volume. Ollama keeps running on
+the laptop (containers reach it at `host.docker.internal:11434`); secrets are read from `backend\.env` when a container
+starts and are **never copied into an image** (see `backend\.dockerignore`).
+
+Stop the local `uvicorn` first (both use port 8000). From the project folder:
+```powershell
+docker compose build                 # build the 9 images (first time ~5 minutes)
+docker compose up -d                 # start all 10 containers in the background
+docker compose ps                    # all should say "healthy" / "Up"
+# first time only: fill the new database with demo data and the knowledge base
+docker compose exec user-service python seed.py
+docker compose exec user-service python scripts/load_sample_docs.py
+```
+Useful: `docker compose logs -f claim-service` (one service's log), `docker compose down` (stop; data is kept in the
+`pgdata` and `uploads` volumes), `docker compose down -v` (stop **and delete** the Docker database and uploads).
+After a code change: `docker compose up -d --build`. The smoke test works unchanged against the containers
+(`cd backend` then `.venv\Scripts\python tests\smoke_test.py`, then reset with
+`docker compose exec user-service python seed.py --reset` + `load_sample_docs.py`).
+
+**Push the images to Docker Hub** (needs a free account at hub.docker.com):
+```powershell
+docker login                         # asks for your Docker Hub username + password/access token
+$env:DOCKERHUB_USER="<your-username>"
+docker compose build                 # names the images <your-username>/insurance-...:1.0
+docker compose push                  # uploads the 9 images (public by default)
+```
+**Run from Docker Hub on another machine:** copy `docker-compose.yml` and `backend\.env` there, set
+`DOCKERHUB_USER`, then `docker compose pull` and `docker compose up -d` (no source code needed). Use `TAG=1.1` for a
+new version.
+
 ## Policy Help (RAG chatbot) setup
 The rest of the app works without this; Policy Help and the Knowledge Base page then show "offline" (HTTP 503).
 
@@ -156,7 +200,7 @@ The test creates extra data, so afterwards run `.venv\Scripts\python seed.py --r
 - Names of the insured family members per policy (the claim check only knows how many people are covered).
 - Health declaration step for health plans; real government ID lookups (DigiLocker, Aadhaar eKYC, PAN, Vahan) —
   the KYC check only verifies what is printed on the document.
-- Azure Blob Storage for uploads (only when deploying to the cloud), Docker / deployment, real payment gateway,
+- Azure Blob Storage for uploads (only when deploying to the cloud), cloud deployment, real payment gateway,
   real e-mail/SMS.
 
 ## First-time setup on a new machine

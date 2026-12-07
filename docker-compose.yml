@@ -1,0 +1,136 @@
+# Runs the WHOLE Insurance application in Docker: database + 7 services + gateway + frontend.
+#
+#   docker compose build          build all images          (set DOCKERHUB_USER first, see README)
+#   docker compose up -d          start everything in the background
+#   docker compose ps             see the containers and their health
+#   docker compose logs -f claim-service     follow one service's log
+#   docker compose push           upload the images to hub.docker.com (after "docker login")
+#   docker compose down           stop and remove the containers (data stays in the volumes)
+#
+# Open the app at http://localhost:3000 . The API gateway is http://localhost:8000/api ,
+# and each service's own API docs are http://localhost:8001/docs (user) ... 8007/docs (assistant).
+
+# Image names on Docker Hub: <your Docker Hub username>/insurance-<name>:<tag>
+# DOCKERHUB_USER and TAG come from your shell or from a ".env" file next to this file.
+
+# ---- Settings shared by all seven service containers (a YAML "anchor", reused below with <<: *backend) ----
+x-backend: &backend
+  # Secrets (Azure key, JWT secret...) are read from backend/.env when the container STARTS.
+  # They are never copied into an image, so the images are safe to push to Docker Hub.
+  env_file:
+    - path: backend/.env
+      required: false
+  environment: &backend-env
+    # Inside Docker, "localhost" means the container itself, so these must point elsewhere:
+    DATABASE_URL: postgresql+psycopg://postgres:demo123@postgres:5432/insurance_db   # the postgres container
+    OLLAMA_URL: http://host.docker.internal:11434   # Ollama keeps running on your laptop
+  volumes:
+    - uploads:/app/uploads   # one shared, private folder for KYC, claim and knowledge files
+  restart: unless-stopped
+
+services:
+  # ---------- Database: PostgreSQL 16 with the pgvector extension ----------
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: demo123
+      POSTGRES_DB: insurance_db
+    ports:
+      - "5434:5432"          # 5434 on your laptop (5433 is your existing local demo database)
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # data survives "docker compose down"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d insurance_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ---------- The seven services ----------
+  # user-service starts first and creates the tables; the others wait until it is healthy,
+  # so seven containers never try to create the same tables at the same moment.
+  user-service:
+    <<: *backend
+    image: ${DOCKERHUB_USER:-insurance}/insurance-user-service:${TAG:-1.0}
+    build: { context: backend, dockerfile: app/services/user/Dockerfile }
+    ports: ["8001:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  policy-service:
+    <<: *backend
+    image: ${DOCKERHUB_USER:-insurance}/insurance-policy-service:${TAG:-1.0}
+    build: { context: backend, dockerfile: app/services/policy/Dockerfile }
+    ports: ["8002:8000"]
+    depends_on:
+      user-service: { condition: service_healthy }
+
+  purchase-service:
+    <<: *backend
+    image: ${DOCKERHUB_USER:-insurance}/insurance-purchase-service:${TAG:-1.0}
+    build: { context: backend, dockerfile: app/services/purchase/Dockerfile }
+    ports: ["8003:8000"]
+    depends_on:
+      user-service: { condition: service_healthy }
+
+  payment-service:
+    <<: *backend
+    image: ${DOCKERHUB_USER:-insurance}/insurance-payment-service:${TAG:-1.0}
+    build: { context: backend, dockerfile: app/services/payment/Dockerfile }
+    ports: ["8004:8000"]
+    depends_on:
+      user-service: { condition: service_healthy }
+
+  claim-service:
+    <<: *backend
+    image: ${DOCKERHUB_USER:-insurance}/insurance-claim-service:${TAG:-1.0}
+    build: { context: backend, dockerfile: app/services/claim/Dockerfile }
+    ports: ["8005:8000"]
+    depends_on:
+      user-service: { condition: service_healthy }
+
+  notification-service:
+    <<: *backend
+    image: ${DOCKERHUB_USER:-insurance}/insurance-notification-service:${TAG:-1.0}
+    build: { context: backend, dockerfile: app/services/notification/Dockerfile }
+    ports: ["8006:8000"]
+    depends_on:
+      user-service: { condition: service_healthy }
+
+  assistant-service:
+    <<: *backend
+    image: ${DOCKERHUB_USER:-insurance}/insurance-assistant-service:${TAG:-1.0}
+    build: { context: backend, dockerfile: app/services/assistant/Dockerfile }
+    ports: ["8007:8000"]
+    depends_on:
+      user-service: { condition: service_healthy }
+
+  # ---------- API gateway: one front door that forwards /api/<service>/... ----------
+  gateway:
+    image: ${DOCKERHUB_USER:-insurance}/insurance-gateway:${TAG:-1.0}
+    build: gateway
+    ports: ["8000:80"]       # same address as before: http://localhost:8000/api
+    depends_on:
+      user-service: { condition: service_healthy }
+      policy-service: { condition: service_healthy }
+      purchase-service: { condition: service_healthy }
+      payment-service: { condition: service_healthy }
+      claim-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+      assistant-service: { condition: service_healthy }
+    restart: unless-stopped
+
+  # ---------- Frontend: the built React app, served by nginx ----------
+  frontend:
+    image: ${DOCKERHUB_USER:-insurance}/insurance-frontend:${TAG:-1.0}
+    build: frontend
+    ports: ["3000:80"]       # open http://localhost:3000
+    depends_on:
+      - gateway
+    restart: unless-stopped
+
+# Named volumes: storage managed by Docker that survives when containers are removed
+volumes:
+  pgdata:     # database files
+  uploads:    # uploaded documents (KYC, claims, knowledge base)
